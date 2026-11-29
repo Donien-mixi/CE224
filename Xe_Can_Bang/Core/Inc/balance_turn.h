@@ -17,7 +17,7 @@
 /* psi_ref tính trong khung thân, yaw lấy từ encoder đã mở góc; không có cảm biến
  * heading toàn cục và không mô hình trượt ngang. */
 typedef struct {float psi_ref,w_ref;float lean_ref;int8_t requested;bool used,release_required;uint16_t blocked_ticks,quiet;
- bool braking;uint16_t stop_ticks;uint8_t rate_mode;} BalanceTurn;
+ bool braking;uint16_t stop_ticks;uint8_t rate_mode;int8_t hold_sign;uint16_t hold_ticks;} BalanceTurn;
 
 static inline void BalanceTurn_Clear(BalanceTurn *t){*t=(BalanceTurn){0};}
 

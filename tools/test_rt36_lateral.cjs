@@ -41,9 +41,10 @@ int main(void){
    if(s.flags&512U)lim++;
   }
  }
- printf("w_ref %.3f..%.3f (yeu cau 1.150) 512=%d/200\n",lo,hi,lim);
- assert(lo>1.13f);
- assert(hi<1.17f);
+ printf("w_ref %.3f..%.3f (tran ngang 1.0) 512=%d/200\n",lo,hi,lim);
+ assert(lo>1.20f);
+ assert(hi<1.40f);
+ assert(hi-lo<0.06f);
  assert(lim==0);
 
  puts("PASS");

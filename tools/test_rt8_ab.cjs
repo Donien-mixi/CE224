@@ -113,8 +113,8 @@ assert(O.get('reverse,0.12') > -0.45, 'legacy reverse should be throttled at 12 
 assert(N.get('reverse,0.12') <= -0.45, 'RT8 reverse must hold speed at 12 cm');
 assert(O.get('reverse,0.17') > -0.45 && N.get('reverse,0.17') <= -0.45, 'RT8 must hold speed at 17 cm');
 assert(N.get('reverse,0.21') <= -0.45, 'RT38 anchors the reference at20cm but keeps the speed while moving');
-assert(O.get('turn,0.11') < 0.9, 'legacy turn loses rate at 11 cm drift');
-assert(N.get('turn,0.11') >= 1.15, 'RT8 keeps full turn rate at 11 cm drift');
+assert(O.get('turn,0.11') < 2.0, 'legacy turn throttled at 11 cm drift');
+assert(N.get('turn,0.11') >= 2.0, 'RT8 keeps full turn rate at 11 cm drift');
 assert(N.get('turn,0.19') > O.get('turn,0.19'), 'RT8 must be better than legacy at 19 cm');
 assert(O.get('wall,0') >= 0 && N.get('wall,0') >= 0, 'both must still detect a blocked wheel');
 assert(N.get('wall,0') <= 200, 'RT8 must cancel a wall within 1 s');

@@ -18,6 +18,16 @@
 - Nay: pitch ≤6° (hysteresis reset >7,5°), gyro <35 (reset >45), |v| <0,20 (reset ≥0,25), neo 15 cm, **60 nhịp (0,3 s)**.
 - Test `test_rt18_launch` cập nhật theo hợp đồng mới (vẫn chặn pitch 8°, gyro 50, v 0,25).
 
+## 0b. Cua gat (29/11)
+
+### [x] B — Cua gat dan khi giu nut + quay tai cho max moi moc
+
+- Cua cheo: giu 0,4 s thi rate tang 1,0 rad/s2 tu base den max: 50: 1,40; 80: 1,35; 90: 1,30 rad/s.
+- Quay tai cho: 3,00 rad/s o CA 3 moc, ca hai chieu.
+- Nang BALANCE_TURN_LATERAL_ACCEL 0,90 -> 1,00.
+- VNL corner_budget giu nguyen: chi ha toc do o 80/90 khi cua gat (50 khong bi ha).
+- Cap wheel/lateral/headroom van chan tren cung. Tests: 39/39.
+
 ## 1. Hai điểm hành vi còn thiếu
 
 ### [ ] A1 — Dừng và giữ đúng vị trí khi ngắt tín hiệu (STM32)
@@ -100,6 +110,7 @@
 | `P1.1` | Tick lệnh 10 ms | ESP32 1 094 235 B, 38/38 test |
 | `P2.1` | Gzip 54,8 → 18,1 KB + ETag/304 | ESP32 1 059 107 B, 39/39 test |
 | `A3` | Nới ngưỡng sẵn sàng 0,3 s | STM32 84 224 B, 39/39 test |
+| `B` | Cua gắt dần + pivot max 3,0 | STM32 84 4xx B, 39/39 test |
 | `P1.5` | DTIM=1, beacon 100 ms | ESP32 1 059 143 B, 39/39 test |
 | `P2.2` | Ping WS 1 s | ESP32 1 059 207 B, 39/39 test |
 | `P1.4` | Parse UART trong ISR 200 Hz | STM32 84 264 B, 39/39 test |

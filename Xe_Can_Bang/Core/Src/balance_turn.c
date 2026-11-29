@@ -98,7 +98,23 @@ int BalanceMotion8_Update(BalanceMotion *s, BalanceTurn *t, unsigned permission,
     /* Huỷ lệnh thì bỏ luôn quỹ đạo yaw. Chỉ bị giữ (inhibit) thì giữ mốc heading và
      * thôi xin tốc độ quay, để nút đang giữ chạy tiếp được khi hết giữ. */
     if (t->used && s->cancel_flags) { t->psi_ref = yaw; t->braking = true; }
-    float requested_rate = (word & 3U) ? BALANCE_TURN_DIAGONAL_RATE : BALANCE_TURN_PURE_RATE;
+    /* B (29/11): quay tai cho = max o moi moc; cua cheo tang dan sau khi giu nut. */
+    bool pivoting = (word & 3U) == 0;
+    if (wanted == 0) { t->hold_sign = 0; t->hold_ticks = 0; }
+    else if (t->hold_sign != (int8_t)wanted) { t->hold_sign = (int8_t)wanted; t->hold_ticks = 0; }
+    else if (t->hold_ticks < 60000U) t->hold_ticks++;
+    float base_rate, max_diag;
+    if (pivoting) { base_rate = BALANCE_TURN_PURE_MAX; max_diag = BALANCE_TURN_PURE_MAX; }
+    else {
+        base_rate = BALANCE_TURN_DIAGONAL_RATE;
+        max_diag = s->speed_preset == 2 ? BALANCE_TURN_MAX_DIAG_90 :
+                   s->speed_preset ? BALANCE_TURN_MAX_DIAG_80 : BALANCE_TURN_MAX_DIAG_50;
+    }
+    float requested_rate = base_rate;
+    if (!pivoting && t->hold_ticks >= (BALANCE_TURN_RAMP_DELAY_MS / 5U)) {
+        float extra = (float)(t->hold_ticks - BALANCE_TURN_RAMP_DELAY_MS / 5U) * 0.005f * BALANCE_TURN_RAMP_ACCEL;
+        requested_rate = fminf(max_diag, base_rate + extra);
+    }
     float max_rate = requested_rate;
     if (s->recovery_limited) max_rate = fminf(max_rate, s->recovery_active ? .40f : .80f);
     float envelope = s->speed_preset == 2 ? BALANCE_TURN_WHEEL_ENV_80 :

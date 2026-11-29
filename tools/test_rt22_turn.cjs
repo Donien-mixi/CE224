@@ -24,17 +24,17 @@ static void tick(int dir,int turn_cmd,float pitch,float speed,float yaw_rate_sca
  float yaw_rate=yaw_rate_scale*t.w_ref;
  assert(BalanceMotion8_Update(&s,&t,1U,seq*4+(dir>0?1:dir<0?2:0),turn_cmd,s.x_ref-drift,pitch,0,speed,0,yaw_rate,ms));
 }
-int main(void){
+int main(void){setbuf(stdout,NULL);
  /* 1. Pure turn at the fast preset:2.4rad/s within0.6s (was2.2 in0.8s). */
  init();
- for(int i=0;i<120;i++)tick(0,1,2.0f,0.0f,1.0f);
- printf("pure turn0.6s: w_ref=%.2f\n",t.w_ref);
- assert(t.w_ref>=2.30f&&t.w_ref<=2.41f);
+ for(int i=0;i<140;i++)tick(0,1,2.0f,0.0f,1.0f);
+ printf("pure turn0.7s: w_ref=%.2f\n",t.w_ref);
+ assert(t.w_ref>=2.95f&&t.w_ref<=3.01f);
  /* 2. Diagonal at0.8m/s: previously capped at0.5rad/s by the lateral ceiling. */
  init();s.v_ref=.80f;
  for(int i=0;i<120;i++)tick(1,1,2.0f,0.8f,1.0f);
  printf("diagonal0.8m/s: w_ref=%.2f flags=0x%x\n",t.w_ref,s.flags);
- assert(t.w_ref>=0.90f&&t.w_ref<=1.16f);
+ assert(t.w_ref>=1.20f&&t.w_ref<=1.30f);
  /* 3. Lateral ceiling van chan: w_ref*guard <=0.90, voi guard la toc do da
   *    lenh (RT36) chu khong phai |v| do: guard=max(|v_ref|,|v|-0.10). */
  assert(t.w_ref*fmaxf(fabsf(s.v_ref),fabsf(0.8f)-0.10f)<=BALANCE_TURN_LATERAL_ACCEL+.01f);
@@ -50,7 +50,7 @@ int main(void){
  init();s.speed_preset=1;s.v_ref=.80f;
  for(int i=0;i<120;i++)tick(1,1,2.0f,0.79f,1.0f);
  printf("preset80 diag v_ref0.80 measured0.79: w_ref=%.2f flags=0x%x\n",t.w_ref,s.flags);
- assert(t.w_ref>=1.10f&&t.w_ref<=1.20f);
+ assert(t.w_ref>=1.30f&&t.w_ref<=1.40f);
  /* 6. RT23 regression: 15cm of pivot creep is normal, so the requested rate must
   * not fade (RT22 centre taper cut this to0.70*rate =>1.68rad/s). */
  init();
@@ -65,7 +65,7 @@ int main(void){
  drift=.60f;
  for(int i=0;i<120;i++)tick(0,1,2.0f,0.0f,1.0f);
  printf("pure turn with60cm slide: w_ref=%.2f\n",t.w_ref);
- assert(t.w_ref<=2.40f*BALANCE_TURN_CENTER_FLOOR+.02f);
+ assert(t.w_ref<=BALANCE_TURN_PURE_MAX*BALANCE_TURN_CENTER_FLOOR+.02f);
  /* 8. RT24: the lean taper measures the lean BEYOND the learned posture, so a10deg
   * absolute lean with a0 reference still cuts (12-10)/4=0.5 ->1.20rad/s, while the
   * same10deg lean of a normal left pivot (reference+1.07) is only8.9deg of excess
@@ -73,7 +73,7 @@ int main(void){
  init();
  for(int i=0;i<120;i++)tick(0,1,10.0f,0.0f,1.0f);
  printf("lean10deg: w_ref=%.2f\n",t.w_ref);
- assert(t.w_ref>=1.10f&&t.w_ref<=1.30f);
+ assert(t.w_ref>=1.45f&&t.w_ref<=1.55f);
  /* 9. A real blockage (no yaw at all) still cancels the gesture. */
  init();
  int cancelled=0;

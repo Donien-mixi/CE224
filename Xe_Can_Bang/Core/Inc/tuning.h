@@ -62,7 +62,7 @@
 #define BALANCE_TURN_DECEL 8.0f  // giảm tốc yaw (rad/s²)
 #endif
 #ifndef BALANCE_TURN_LATERAL_ACCEL
-#define BALANCE_TURN_LATERAL_ACCEL 0.90f  // trần gia tốc ngang (m/s²)
+#define BALANCE_TURN_LATERAL_ACCEL 1.00f  // trần gia tốc ngang (m/s²) — 29/11: 0.90 -> 1.00 cho cua gắt
 #endif
 #ifndef BALANCE_TURN_WHEEL_ENV_50
 #define BALANCE_TURN_WHEEL_ENV_50 0.80f  // trần tốc độ bánh ngoài ở mốc 50 (m/s)
@@ -77,6 +77,25 @@
 #define BALANCE_TURN_VNL_BUDGET 0.87f  // ngân sách tốc độ khi cua (m/s)
 #endif
 #ifndef BALANCE_TURN_HALF_TRACK
+/* B: cua gat dan khi giu nut (29/11). Pivot luon la max o moi moc. */
+#ifndef BALANCE_TURN_RAMP_DELAY_MS
+#define BALANCE_TURN_RAMP_DELAY_MS 400U   // giu nut bao lau thi bat dau tang (ms)
+#endif
+#ifndef BALANCE_TURN_RAMP_ACCEL
+#define BALANCE_TURN_RAMP_ACCEL 1.0f      // toc do tang rate (rad/s2)
+#endif
+#ifndef BALANCE_TURN_MAX_DIAG_50
+#define BALANCE_TURN_MAX_DIAG_50 1.40f    // tran cua cheo moc 50 (rad/s)
+#endif
+#ifndef BALANCE_TURN_MAX_DIAG_80
+#define BALANCE_TURN_MAX_DIAG_80 1.35f    // tran cua cheo moc 80 (rad/s)
+#endif
+#ifndef BALANCE_TURN_MAX_DIAG_90
+#define BALANCE_TURN_MAX_DIAG_90 1.30f    // tran cua cheo moc 90 (rad/s)
+#endif
+#ifndef BALANCE_TURN_PURE_MAX
+#define BALANCE_TURN_PURE_MAX 3.00f       // quay tai cho: max cho ca 3 moc (rad/s)
+#endif
 #define BALANCE_TURN_HALF_TRACK 0.131f  // nửa vết bánh (m) — dùng cho trần bánh ngoài
 #endif
 #ifndef BALANCE_TURN_CENTER_KNEE
