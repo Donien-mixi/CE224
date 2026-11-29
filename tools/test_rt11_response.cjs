@@ -15,5 +15,12 @@ int main(void){
  assert(fabsf(t.w_ref+3.0f)<.0001f);
  // Lost movement refresh still requires release; PING cannot refresh this word.
  uint32_t word=s.last_word;now+=BALANCE_MOTION_STALE_MS+1U;assert(BalanceMotion8_Update(&s,&t,true,word,-1,0,0,0,0,yaw,0,now));assert(t.release_required&&t.w_ref==0);
+ /* preset 30: toc do dat 0.30, cua thuong 0.90/pivot 1.30 */
+ BalanceMotion_Clear(&s);s.ready=true;s.speed_preset=3;s.turn_sharp=false;
+ for(int i=0;i<700;i++){now+=5;assert(BalanceMotion_Update(&s,true,4U*(i+1)+1,s.x_ref,0,0,s.v_ref,now));}
+ assert(fabsf(s.v_ref-.30f)<.01f);
+ BalanceTurn t3={0};
+ for(int i=0;i<140;i++){now+=5;assert(BalanceMotion8_Update(&s,&t3,true,4U*(i+1),1,0,0,0,0,0,t3.w_ref,now));}
+ assert(t3.w_ref>=1.25f&&t3.w_ref<=1.31f);
  puts("PASS RT11: preset2(0.90) target/ramp, reverse zero<=1s, yaw ramp<=0.75s/reversal<=1.1s, movement lease retained.");}
 `;f.writeFileSync('.build/rt11_response/test.c',source);let r=cp.spawnSync('C:/msys64/ucrt64/bin/gcc.exe',['-std=c11','-Wall','-Wextra','-Werror','-IXe_Can_Bang/Core/Inc','.build/rt11_response/test.c','Xe_Can_Bang/Core/Src/balance_motion.c','Xe_Can_Bang/Core/Src/balance_turn.c','-lm','-o','.build/rt11_response/test.exe'],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);r=cp.spawnSync('.build/rt11_response/test.exe',[],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);process.stdout.write(r.stdout);

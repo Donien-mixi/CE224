@@ -24,7 +24,7 @@
 #include "firmware_build.h"
 #include "dashboard_html_gz.h"
 /* ETag trang: tang khi sua HTML de dien thoai lay ban moi. */
-#define DASHBOARD_ETAG "rt47-20261128a"
+#define DASHBOARD_ETAG "rt47-20261129a"
 
 #include <esp_heap_caps.h>
 #include <lwip/sockets.h>

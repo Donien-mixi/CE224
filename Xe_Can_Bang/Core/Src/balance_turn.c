@@ -111,6 +111,7 @@ int BalanceMotion8_Update(BalanceMotion *s, BalanceTurn *t, unsigned permission,
         base_rate = BALANCE_TURN_DIAGONAL_RATE;
         max_diag = s->turn_sharp
             ? (s->speed_preset == 2 ? BALANCE_TURN_MAX_DIAG_90 :
+               s->speed_preset == 3 ? BALANCE_TURN_MAX_DIAG_50 :
                s->speed_preset ? BALANCE_TURN_MAX_DIAG_80 : BALANCE_TURN_MAX_DIAG_50)
             : base_rate;
     }
@@ -122,7 +123,7 @@ int BalanceMotion8_Update(BalanceMotion *s, BalanceTurn *t, unsigned permission,
     float max_rate = requested_rate;
     if (s->recovery_limited) max_rate = fminf(max_rate, s->recovery_active ? .40f : .80f);
     float envelope = s->speed_preset == 2 ? BALANCE_TURN_WHEEL_ENV_80 :
-        s->speed_preset ? BALANCE_TURN_WHEEL_ENV_72 : BALANCE_TURN_WHEEL_ENV_50;
+        (s->speed_preset == 1) ? BALANCE_TURN_WHEEL_ENV_72 : BALANCE_TURN_WHEEL_ENV_50;
     /* Dung sai 10 cm để độ vọt của vòng kín không bị tính là vượt tốc độ, còn
      * vượt thật vẫn bị chặn. */
     float guard = fmaxf(fabsf(s->v_ref), fabsf(speed) - .10f);

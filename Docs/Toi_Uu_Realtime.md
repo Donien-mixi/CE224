@@ -35,6 +35,13 @@
 - Gắt: B (pivot 3,0 mọi mốc; chéo ramp 0,4 s → 1,40/1,35/1,30).
 - Trang: 2 nút Thường/Gắt cạnh mốc tốc độ; đổi mode gửi lệnh ngay.
 
+### [x] P30 — Mốc tốc độ 30 cm/s
+
+- Preset 3 = 0.30 m/s (0=50, 1=80, 2=90 giữ nguyên).
+- `$MOVE8` preset cho phép 0..3; trang thêm nút "30".
+- Tốc độ/accel/cua thuong/pivot cho preset 3 dùng hệ số mốc 50 (0.90 rad/s, pivot 1.30).
+- ETag trang bump rt47-20261129a (buộc điện thoại tải lại trang có nút Cua Thường/Gắt + 30).
+
 ## 1. Hai điểm hành vi còn thiếu
 
 ### [ ] A1 — Dừng và giữ đúng vị trí khi ngắt tín hiệu (STM32)
@@ -119,6 +126,7 @@
 | `A3` | Nới ngưỡng sẵn sàng 0,3 s | STM32 84 224 B, 39/39 test |
 | `B` | Cua gắt dần + pivot max 3,0 | STM32 84 464 B, 39/39 test |
 | `M` | Hai chế độ cua Thường/Gắt | STM32 84 640 B, ESP32 1 059 371 B, 39/39 |
+| `P30` | Mốc 30 cm/s + ETag mới | STM32 84 748 B, ESP32 1 059 423 B, 39/39 |
 | `P1.5` | DTIM=1, beacon 100 ms | ESP32 1 059 143 B, 39/39 test |
 | `P2.2` | Ping WS 1 s | ESP32 1 059 207 B, 39/39 test |
 | `P1.4` | Parse UART trong ISR 200 Hz | STM32 84 264 B, 39/39 test |

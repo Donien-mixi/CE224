@@ -12,13 +12,13 @@
 
 /* ---- 1. Tốc độ và ramp dọc (balance_motion) ---- */
 #ifndef BALANCE_MOTION_SPEED
-#define BALANCE_MOTION_SPEED (s->speed_preset==2? .90f:s->speed_preset? .80f:.50f)  // tốc độ đặt 50/80/90 cm/s theo mốc (dùng biến s của module gọi)
+#define BALANCE_MOTION_SPEED (s->speed_preset==2? .90f:s->speed_preset==3? .30f:s->speed_preset? .80f:.50f)  // tốc độ đặt 50/80/90 cm/s theo mốc (dùng biến s của module gọi)
 #endif
 #ifndef BALANCE_MOTION_STALE_MS
 #define BALANCE_MOTION_STALE_MS 500U  // lệnh quá tuổi này thì coi là mất kết nối và phanh (ms)
 #endif
 #ifndef BALANCE_MOTION_ACCEL
-#define BALANCE_MOTION_ACCEL (s->speed_preset?(fabsf(old)>.50f?.40f:.70f):(fabsf(old)>.50f?.30f:.60f))  // gia tốc tăng tốc (m/s²); dùng s và old của module gọi
+#define BALANCE_MOTION_ACCEL (s->speed_preset==3?(fabsf(old)>.30f?.30f:.60f):s->speed_preset?(fabsf(old)>.50f?.40f:.70f):(fabsf(old)>.50f?.30f:.60f))  // gia tốc tăng tốc (m/s²); dùng s và old của module gọi
 #endif
 #ifndef BALANCE_MOTION_DECEL
 #define BALANCE_MOTION_DECEL 1.20f  // giảm tốc khi nhả lệnh (m/s²) — 28/11: giữ 1.20 (A5 0.80 làm lùi nhiều hơn)
@@ -50,10 +50,10 @@
 
 /* ---- 2. Cua và bám hướng (balance_turn) ---- */
 #ifndef BALANCE_TURN_PURE_RATE
-#define BALANCE_TURN_PURE_RATE (s->speed_preset?2.4f:1.3f)  // tốc độ quay tại chỗ (rad/s)
+#define BALANCE_TURN_PURE_RATE (s->speed_preset==3?1.3f:s->speed_preset?2.4f:1.3f)  // tốc độ quay tại chỗ (rad/s)
 #endif
 #ifndef BALANCE_TURN_DIAGONAL_RATE
-#define BALANCE_TURN_DIAGONAL_RATE (s->speed_preset?1.15f:.90f)  // tốc độ quay khi chéo (rad/s)
+#define BALANCE_TURN_DIAGONAL_RATE (s->speed_preset==3?.90f:s->speed_preset?1.15f:.90f)  // tốc độ quay khi chéo (rad/s)
 #endif
 #ifndef BALANCE_TURN_ACCEL
 #define BALANCE_TURN_ACCEL 4.5f  // gia tốc yaw (rad/s²)
