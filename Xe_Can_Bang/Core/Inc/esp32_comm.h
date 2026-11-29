@@ -39,6 +39,7 @@ typedef struct {
     volatile uint32_t drive_word; // atomic sequence/direction publication
     volatile int8_t drive_turn; // -1:right,0:straight,+1:left; published with drive_word
     volatile uint8_t drive_speed_preset; //0:0.5m/s,1:0.80m/s,2:0.90m/s MAX LOADTEST only; published with word while IRQs are masked
+    volatile uint8_t drive_turn_sharp;   //0: cua thuong, 1: cua gat; published with word
 } ESP32_Command_t;
 
 /**

@@ -104,14 +104,18 @@ int BalanceMotion8_Update(BalanceMotion *s, BalanceTurn *t, unsigned permission,
     else if (t->hold_sign != (int8_t)wanted) { t->hold_sign = (int8_t)wanted; t->hold_ticks = 0; }
     else if (t->hold_ticks < 60000U) t->hold_ticks++;
     float base_rate, max_diag;
-    if (pivoting) { base_rate = BALANCE_TURN_PURE_MAX; max_diag = BALANCE_TURN_PURE_MAX; }
-    else {
+    if (pivoting) {
+        if (s->turn_sharp) { base_rate = BALANCE_TURN_PURE_MAX; max_diag = BALANCE_TURN_PURE_MAX; }
+        else { base_rate = BALANCE_TURN_PURE_RATE; max_diag = base_rate; }
+    } else {
         base_rate = BALANCE_TURN_DIAGONAL_RATE;
-        max_diag = s->speed_preset == 2 ? BALANCE_TURN_MAX_DIAG_90 :
-                   s->speed_preset ? BALANCE_TURN_MAX_DIAG_80 : BALANCE_TURN_MAX_DIAG_50;
+        max_diag = s->turn_sharp
+            ? (s->speed_preset == 2 ? BALANCE_TURN_MAX_DIAG_90 :
+               s->speed_preset ? BALANCE_TURN_MAX_DIAG_80 : BALANCE_TURN_MAX_DIAG_50)
+            : base_rate;
     }
     float requested_rate = base_rate;
-    if (!pivoting && t->hold_ticks >= (BALANCE_TURN_RAMP_DELAY_MS / 5U)) {
+    if (s->turn_sharp && !pivoting && t->hold_ticks >= (BALANCE_TURN_RAMP_DELAY_MS / 5U)) {
         float extra = (float)(t->hold_ticks - BALANCE_TURN_RAMP_DELAY_MS / 5U) * 0.005f * BALANCE_TURN_RAMP_ACCEL;
         requested_rate = fminf(max_diag, base_rate + extra);
     }

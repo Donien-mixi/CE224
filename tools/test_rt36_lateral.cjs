@@ -18,7 +18,7 @@ const src=String.raw`
 #include "balance_turn.h"
 
 static BalanceMotion s;static BalanceTurn t;static uint32_t ms,seq;
-static void init(void){BalanceMotion_Clear(&s);BalanceTurn_Clear(&t);s.ready=true;s.speed_preset=2;ms=1000;seq=0;
+static void init(void){BalanceMotion_Clear(&s);BalanceTurn_Clear(&t);s.ready=true;s.speed_preset=2;s.turn_sharp=true;ms=1000;seq=0;
  BalanceMotion_corner_budget(0.0f);}
 /* 1 tick. Do "nhieu do": |v| dao dong 0.76-0.82 trong khi v_ref ~0.749. */
 static int tick(float speed){

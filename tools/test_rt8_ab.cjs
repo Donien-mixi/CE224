@@ -37,7 +37,7 @@ int main(void){
  /* 3) reverse with the body ahead by offset (gesture already held) */
  double off[]={.05,.12,.17,.19,.21};
  for(int i=0;i<5;i++){
-  BalanceMotion m;BalanceMotion_Clear(&m);
+  BalanceMotion m;BalanceMotion_Clear(&m);m.turn_sharp=true;
   uint32_t t0=now;m.ready=true;m.used=true;m.v_ref=-.5f;m.x_ref=-(float)off[i];
   m.requested=-1;
   m.last_word=42;m.last_ms=t0;
@@ -49,7 +49,7 @@ int main(void){
  /* 4) pure turn then centre drift */
  double dr[]={.05,.11,.15,.19,.23};
  for(int i=0;i<5;i++){
-  BalanceMotion m;BalanceTurn t;BalanceMotion_Clear(&m);BalanceTurn_Clear(&t);
+  BalanceMotion m;BalanceTurn t;BalanceMotion_Clear(&m);BalanceTurn_Clear(&t);m.turn_sharp=true;
   uint32_t t0=now;m.ready=true;m.used=true;m.x_ref=0;m.last_word=0;m.last_ms=t0;
   float yaw=0;
   for(int k=0;k<100;k++){t0+=5;uint32_t w=((uint32_t)(k+1)<<2);
@@ -61,7 +61,7 @@ int main(void){
  }
  /* 5) wall: body never moves, reverse still held -> must still cancel */
  {
-  BalanceMotion m;BalanceMotion_Clear(&m);
+  BalanceMotion m;BalanceMotion_Clear(&m);m.turn_sharp=true;
   uint32_t t0=now;m.ready=true;m.used=true;m.requested=-1;m.last_word=0;m.last_ms=t0;
   int ticks=-1;
   for(int k=0;k<400;k++){

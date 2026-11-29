@@ -28,6 +28,13 @@
 - VNL corner_budget giu nguyen: chi ha toc do o 80/90 khi cua gat (50 khong bi ha).
 - Cap wheel/lateral/headroom van chan tren cung. Tests: 39/39.
 
+### [x] M — Hai chế độ cua Thường/Gắt chọn trên web
+
+- `$MOVE8,dir,turn,epoch,seq,preset,mode*` (mode 0=thường, 1=gắt; thiếu field → 0).
+- Thường: như bản chốt (pivot 1,3/2,4; chéo 0,9/1,15/1,15; không ramp).
+- Gắt: B (pivot 3,0 mọi mốc; chéo ramp 0,4 s → 1,40/1,35/1,30).
+- Trang: 2 nút Thường/Gắt cạnh mốc tốc độ; đổi mode gửi lệnh ngay.
+
 ## 1. Hai điểm hành vi còn thiếu
 
 ### [ ] A1 — Dừng và giữ đúng vị trí khi ngắt tín hiệu (STM32)
@@ -110,7 +117,8 @@
 | `P1.1` | Tick lệnh 10 ms | ESP32 1 094 235 B, 38/38 test |
 | `P2.1` | Gzip 54,8 → 18,1 KB + ETag/304 | ESP32 1 059 107 B, 39/39 test |
 | `A3` | Nới ngưỡng sẵn sàng 0,3 s | STM32 84 224 B, 39/39 test |
-| `B` | Cua gắt dần + pivot max 3,0 | STM32 84 4xx B, 39/39 test |
+| `B` | Cua gắt dần + pivot max 3,0 | STM32 84 464 B, 39/39 test |
+| `M` | Hai chế độ cua Thường/Gắt | STM32 84 640 B, ESP32 1 059 371 B, 39/39 |
 | `P1.5` | DTIM=1, beacon 100 ms | ESP32 1 059 143 B, 39/39 test |
 | `P2.2` | Ping WS 1 s | ESP32 1 059 207 B, 39/39 test |
 | `P1.4` | Parse UART trong ISR 200 Hz | STM32 84 264 B, 39/39 test |

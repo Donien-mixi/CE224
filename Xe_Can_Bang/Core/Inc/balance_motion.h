@@ -25,7 +25,7 @@ typedef struct {
     int8_t limit_direction,requested;
     uint16_t blocked_ticks,cancel_flags;
     bool inhibited,recovery_limited,recovery_active;
-    uint8_t speed_preset;
+    uint8_t speed_preset;bool turn_sharp;
     float cancel_origin;
     uint32_t cancel_started_ms;
     bool braking;

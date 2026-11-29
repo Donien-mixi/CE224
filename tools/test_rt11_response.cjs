@@ -3,12 +3,12 @@ const f=require('fs'),cp=require('child_process'),assert=require('assert/strict'
 #include <stdio.h>
 #include "balance_turn.h"
 int main(void){
- BalanceMotion s={.ready=true,.speed_preset=2};uint32_t now=1000;int ticks=0;
+ BalanceMotion s={.ready=true,.speed_preset=2,.turn_sharp=true};uint32_t now=1000;int ticks=0;
  for(;ticks<700;ticks++){now+=5;assert(BalanceMotion_Update(&s,true,4U*(ticks+1)+1,s.x_ref,0,0,s.v_ref,now));}
  assert(fabsf(s.v_ref-.90f)<.0001f); //RT19 preset2=0.90m/s, ramped without a step
  int zero=-1;for(int i=0;i<680;i++){now+=5;assert(BalanceMotion_Update(&s,true,4U*(i+701)+2,s.x_ref,0,0,s.v_ref,now));if(zero<0&&s.v_ref<=0)zero=i;}
  assert(zero>=0&&zero<=200);assert(fabsf(s.v_ref+.90f)<.0001f);
- BalanceMotion_Clear(&s);s.ready=true;s.speed_preset=2;BalanceTurn t={0};float yaw=0;
+ BalanceMotion_Clear(&s);s.ready=true;s.speed_preset=2;s.turn_sharp=true;BalanceTurn t={0};float yaw=0;
  for(int i=0;i<150;i++){now+=5;yaw+=t.w_ref*.005f;assert(BalanceMotion8_Update(&s,&t,true,4U*(i+1),1,0,0,0,0,yaw,t.w_ref,now));}
  assert(fabsf(t.w_ref-3.0f)<.0001f); //B: pure-turn max
  for(int i=0;i<220;i++){now+=5;yaw+=t.w_ref*.005f;assert(BalanceMotion8_Update(&s,&t,true,4U*(i+151),-1,0,0,0,0,yaw,t.w_ref,now));}

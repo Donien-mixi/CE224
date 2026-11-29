@@ -392,7 +392,7 @@ static void robot_run_veto_chain(void) {
     if(recovery_fault){BalanceStop(recovery_fault);return;}
     if(t->cmd->drive_speed_preset==2&&!bal_startup.active&&!t->just_armed)bal_max_envelope=true;
     if(t->cmd->drive_speed_preset!=2&&fabsf(s_robot.v_actual)<.76f&&fabsf(bal_motion.v_ref)<.73f)bal_max_envelope=false;
-    bal_motion.speed_preset=t->cmd->drive_speed_preset;
+    bal_motion.speed_preset=t->cmd->drive_speed_preset;bal_motion.turn_sharp=t->cmd->drive_turn_sharp!=0;
     BalanceGovernor_Observe(&bal_governor,s_robot.pwm_left,s_robot.pwm_right,s_robot.v_actual);
     BalanceGovernor_ObserveRest(&bal_governor,!bal_startup.active&&!bal_recovery.active&&
         !(t->cmd->drive_word&3U)&&!t->cmd->drive_turn&&!bal_motion.braking&&!bal_turn.braking&&

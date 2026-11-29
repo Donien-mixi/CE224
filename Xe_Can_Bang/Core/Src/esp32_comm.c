@@ -99,7 +99,7 @@ static void Parse_Packet(const char* packet)
            p.sequence<=(s_command.drive_word>>2) || s_command.emergency_stop || s_command.arm_request ||
            Robot_GetData()->state!=ROBOT_STATE_BALANCING ||
            ((p.direction!=0||p.turn!=0)&&!Robot_GetData()->motion_ready))return;
-        s_command.drive_rx_ms=HAL_GetTick();s_command.drive_turn=(int8_t)p.turn;s_command.drive_speed_preset=(uint8_t)p.preset;
+        s_command.drive_rx_ms=HAL_GetTick();s_command.drive_turn=(int8_t)p.turn;s_command.drive_speed_preset=(uint8_t)p.preset;s_command.drive_turn_sharp=(uint8_t)p.sharp;
         s_command.drive_word=(p.sequence<<2)|(p.direction>0?1U:p.direction<0?2U:0U);
         s_command.last_cmd_time=HAL_GetTick();
     } else if (!strncmp(packet,"$MOVE,",6)) {
@@ -117,7 +117,7 @@ static void Parse_Packet(const char* packet)
         s_command.emergency_stop = 1;
         s_command.arm_request=0;s_command.pulse_request=0;s_command.diag_request=0;s_command.trigger_calib=0;
         s_command.profile_request=0;s_command.arm_profile=0;
-        s_command.drive_epoch=s_command.drive_word=s_command.drive_rx_ms=0;s_command.drive_speed_preset=0;s_command.drive_turn=0;
+        s_command.drive_epoch=s_command.drive_word=s_command.drive_rx_ms=0;s_command.drive_speed_preset=0;s_command.drive_turn=0;s_command.drive_turn_sharp=0;
         s_command.v_target = 0.0f;
         s_command.steer_cmd = 0.0f;
         s_command.bench_test = 0;

@@ -3,7 +3,7 @@
 #include <string.h>
 /* Body excludes '*'. v and turn: -1,0,+1; left=positive body yaw.
  * MOVE8 has a distinct name so old integer/PWM steer cannot be misread. */
-typedef struct {int direction,turn;uint32_t epoch,sequence,preset;} Drive8Packet;
+typedef struct {int direction,turn;uint32_t epoch,sequence,preset,sharp;} Drive8Packet;
 static inline int Drive8_Uint(const char **p,uint32_t *value,int zero_ok){
  const char *s=*p;uint32_t n=0;
  if(*s<'0'||*s>'9')return 0;
@@ -23,6 +23,9 @@ static inline int Drive8_Parse(const char *s,Drive8Packet *packet){
  if(!Drive8_Trit(&s,&p.turn)||*s++!=',')return 0;
  if(!Drive8_Uint(&s,&p.epoch,0)||*s++!=',')return 0;
  if(!Drive8_Uint(&s,&p.sequence,0)||*s++!=',')return 0;
- if(!Drive8_Uint(&s,&p.preset,1)||*s||p.preset>2)return 0;
+ if(!Drive8_Uint(&s,&p.preset,1)||p.preset>2)return 0;
+ p.sharp=0;
+ if(*s==','){s++;if(!Drive8_Uint(&s,&p.sharp,1)||p.sharp>1)return 0;}
+ if(*s)return 0;
  *packet=p;return 1;
 }

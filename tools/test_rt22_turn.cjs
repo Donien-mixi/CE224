@@ -15,7 +15,7 @@ int BalanceMotion_GovernorActive(void){return 1;}
 void BalanceMotion_AnchorHook(float *r,float p,int d){BalanceGovernor_Anchor(&gov,r,p,d);}
 #include "balance_turn.h"
 static BalanceMotion s;static BalanceTurn t;static uint32_t ms,seq;static float drift;
-static void init(void){BalanceGovernor_Reset(&gov);BalanceMotion_Clear(&s);BalanceTurn_Clear(&t);s.ready=true;s.speed_preset=2;ms=1000;seq=0;drift=0;}
+static void init(void){BalanceGovernor_Reset(&gov);BalanceMotion_Clear(&s);BalanceTurn_Clear(&t);s.ready=true;s.speed_preset=2;s.turn_sharp=true;ms=1000;seq=0;drift=0;}
 /* One 5ms tick. turn_cmd!=0 holds the steering; yaw_rate follows w_ref unless
  * overridden, so the blockage detector is not fooled by a synthetic standstill.
  * drift is the pivot's linear migration away from the captured centre. */

@@ -149,6 +149,13 @@ button:focus:not(:focus-visible){outline:none}
     <button type="button" id="speed-max" onclick="selectDriveSpeed(2)">MAX 90</button>
    </div>
   </div>
+  <div class="row" style="gap:5px">
+   <span class="u" style="font-size:10px;color:var(--muted)">cua</span>
+   <div class="seg speeds">
+    <button type="button" id="turn-normal" class="selected" onclick="selectTurnMode(0)">Thường</button>
+    <button type="button" id="turn-sharp" onclick="selectTurnMode(1)">Gắt</button>
+   </div>
+  </div>
  </div>
  <div id="balance">
   <label class="check"><input id="floor" type="checkbox" onchange="updateButtons()"><span>Trên nền</span></label>
@@ -206,7 +213,7 @@ button:focus:not(:focus-visible){outline:none}
 var data=null,row=[],mode='balance',ws=null,wsOK=false,busy=false,polling=false,lastFresh=0,lastSeq=-1,plotHistory=[],pending=null,pulse=null,endedAt=0,previousState=-1,session=-1,sessionToken=0,armWaitUntil=0;
 var wsDelay=500,wsRetry=null,wsLast=0,rebootAt=0,espResetText='';
 var driveTurn=0;
-var driveHeld=0,drivePointer=null,driveSequence=0,driveEpoch=0,drivePreset=0;
+var driveHeld=0,drivePointer=null,driveSequence=0,driveEpoch=0,drivePreset=0,turnSharp=0;
 var driveSent=new Map(),driveAckMs=null,driveAckSequence=0,driveLastNeutral=true;
 var networkPolling=false,networkPollCount=0,networkBoot=null,detailUpdated=0,detailKey='';
 var padId=null,padRect=null,padActive=false,padSector=-1,padKx=0,padKy=0;
@@ -275,6 +282,7 @@ function padEnd(e){
 document.addEventListener('selectstart',function(e){e.preventDefault();});
 document.addEventListener('dragstart',function(e){e.preventDefault();});
 document.addEventListener('contextmenu',function(e){e.preventDefault();});
+function selectTurnMode(mode){if(mode!==0&&mode!==1)return;turnSharp=mode;driveTick();updateButtons();}
 function selectDriveSpeed(preset){if(preset!==0&&preset!==1&&preset!==2)return;
  var holding=driveHeld!==0||driveTurn!==0;
  drivePreset=preset;
@@ -297,7 +305,7 @@ function driveTick(forceNeutral){
  if(ws.bufferedAmount>0&&(!neutral||driveLastNeutral))return;
  ++driveSequence;driveSent.set(driveSequence,Date.now());
  if(driveSent.size>100)driveSent.delete(driveSent.keys().next().value);
- ws.send('$MOVE8,'+driveHeld+','+driveTurn+','+driveEpoch+','+driveSequence+','+drivePreset+'*');
+ ws.send('$MOVE8,'+driveHeld+','+driveTurn+','+driveEpoch+','+driveSequence+','+drivePreset+','+turnSharp+'*');
  driveLastNeutral=neutral;
 }
 function releaseDrive(){driveHeld=0;driveTurn=0;drivePointer=null;driveTick(true);updateButtons();}
@@ -399,7 +407,8 @@ function updateButtons(){
  el('drive-timing').textContent=fresh()&&row.length===40?'Nút trên web: '+((driveHeld||driveTurn)?'ĐANG GIỮ':'ĐÃ NHẢ')+' · STM32: '+((row[34]||row[37])?'đang nhận hướng chạy':'đã nhận trung tính')+'\nLệnh STM32 #'+row[38]+' · tuổi lệnh '+(row[38]?((row[1]-row[39])>>>0)+' ms':'—')+'\nXác nhận qua web: '+(driveAckMs===null?'chưa đo':driveAckMs+' ms')+' (gồm truyền và chu kỳ hiển thị, không phải độ trễ một chiều).\nBánh trái / phải: '+(100*(row[19]||0)).toFixed(1)+' / '+(100*(row[20]||0)).toFixed(1)+' cm/s · trôi tâm: '+(50*((row[19]||0)+(row[20]||0))).toFixed(1)+' cm/s\nQuay đặt / thực: '+((row[36]||0)*180/Math.PI).toFixed(1)+' / '+(((row[20]||0)-(row[19]||0))/.262*180/Math.PI).toFixed(1)+' °/s':'Chờ dữ liệu mới từ STM32…';
  el('speed-normal').className=drivePreset===0?'selected':'';el('speed-fast').className=drivePreset===1?'selected':'';
  el('speed-max').className=drivePreset===2?'selected':'';
- el('speed-ack').textContent='Đã chọn '+([50,72,80][drivePreset])+' cm/s; STM32 xác nhận '+((row[33]&4096)?80:(row[33]&256)?72:50)+' cm/s. Đổi mức áp dụng ngay khi đang giữ hướng.';
+ el('turn-normal').className=turnSharp===0?'selected':'';el('turn-sharp').className=turnSharp===1?'selected':'';
+ el('speed-ack').textContent='Đã chọn '+([50,72,80][drivePreset])+' cm/s; STM32 xác nhận '+((row[33]&4096)?80:(row[33]&256)?72:50)+' cm/s. Đổi mức áp dụng ngay khi đang giữ hướng. Cua: '+(turnSharp?'GẮT':'THƯỜNG')+'.';
  var blocked=blockers().length||busy||pending||armWaitUntil||isRunning()||document.hidden;
  el('profile-status').textContent=matched()?'STM32 ĐÃ XÁC NHẬN R12 · CF 0,998 · khởi động ±60°':'Chờ đúng firmware STM32 R12 chính thức.';
  el('arm').textContent='BẬT CÂN BẰNG R'+(activeController()||'…');
