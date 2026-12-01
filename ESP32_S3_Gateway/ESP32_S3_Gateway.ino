@@ -255,6 +255,8 @@ void setup() {
    * endpoint kiem tra Internet (Android/iOS/Windows) de may khong danh dau
    * "khong co Internet" roi tu chuyen sang Wi-Fi khac. */
   dnsServer.start(53,"*",WiFi.softAPIP());
+  /* Khong de AP tu ngat client sau 5 phut im lang (mac dinh IDF); 1 gio du cho mot luot thi. */
+  esp_err_t inactOK=esp_wifi_set_inactive_time(WIFI_IF_AP,3600);
   Serial.printf("[NET1] AP=%d HT20=%d TX11=%d boot=%lu reset=%s\n",apOK,(int)bwOK,powerOK,(unsigned long)gatewayBootId,gatewayResetText(gatewayResetReason));
 
   archiveBegin();
