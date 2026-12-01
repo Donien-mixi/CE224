@@ -20,6 +20,7 @@
 #endif
 #include <WebServer.h>
 #include <WebSocketsServer.h>
+#include <DNSServer.h>
 
 #include "firmware_build.h"
 #include "dashboard_html_gz.h"
@@ -33,6 +34,7 @@
 #include <freertos/task.h>
 #include <freertos/semphr.h>
 WebServer server(80);
+DNSServer dnsServer;   /* captive DNS: moi ten mien -> 192.168.4.1 */
 WebSocketsServer webSocket(81);
 
 struct __attribute__((packed)) TestFrame {
@@ -249,6 +251,10 @@ void setup() {
    * do. 11 dBm giam dinh khoang 100 mA, van du tam phong/trong nha. Neu can xa hon
    * thi doi lai 17 dBm va tang tu nguon (xem Docs/RT33_On_Dinh_Ket_Noi.md). */
   bool powerOK=WiFi.setTxPower(WIFI_POWER_11dBm);
+  /* Giu dien thoai o lai AP: tra loi moi truy van DNS ve 192.168.4.1 va cac
+   * endpoint kiem tra Internet (Android/iOS/Windows) de may khong danh dau
+   * "khong co Internet" roi tu chuyen sang Wi-Fi khac. */
+  dnsServer.start(53,"*",WiFi.softAPIP());
   Serial.printf("[NET1] AP=%d HT20=%d TX11=%d boot=%lu reset=%s\n",apOK,(int)bwOK,powerOK,(unsigned long)gatewayBootId,gatewayResetText(gatewayResetReason));
 
   archiveBegin();
@@ -274,6 +280,14 @@ void setup() {
 
   /* Chan doan: /ping tra "pong" (server song?), /diag tra do dai HTML + heap + reset. */
   server.on("/ping",HTTP_GET,[](){server.send(200,"text/plain","pong");});
+  /* Captive-portal / connectivity check: tra 204 hoac "Success" de Android/iOS
+   * coi AP la hop le va khong tu nhay sang Wi-Fi khac. */
+  server.on("/generate_204",HTTP_GET,[](){server.send(204);});
+  server.on("/gen_204",HTTP_GET,[](){server.send(204);});
+  server.on("/hotspot-detect.html",HTTP_GET,[](){server.send(200,"text/html","<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>");});
+  server.on("/library/test/success.html",HTTP_GET,[](){server.send(200,"text/html","<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>");});
+  server.on("/connecttest.txt",HTTP_GET,[](){server.send(200,"text/plain","Microsoft Connect Test");});
+  server.on("/ncsi.txt",HTTP_GET,[](){server.send(200,"text/plain","Microsoft NCSI");});
   server.on("/diag",HTTP_GET,[](){
     char b[256];
     snprintf(b,sizeof b,"{\"gz_len\":%u,\"heap\":%u,\"min_heap\":%u,\"uptime\":%lu,\"boot\":%lu,\"reset\":\"%s\"}",
@@ -324,6 +338,7 @@ void loop() {
   // observer must not queue ignored traffic ahead of control on every loop.
   if(telemetry[0]&&!liveBalance&&tick-lastLegacy>=200){webSocket.broadcastTXT(telemetry);lastLegacy=tick;}
   /* 1. Xử lý các request HTTP và WebSockets */
+  dnsServer.processNextRequest();
   webSocket.loop();
   server.handleClient();
   webSocket.loop();

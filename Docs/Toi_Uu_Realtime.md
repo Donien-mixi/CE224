@@ -42,6 +42,13 @@
 - Tốc độ/accel/cua thuong/pivot cho preset 3 dùng hệ số mốc 50 (0.90 rad/s, pivot 1.30).
 - ETag trang bump rt47-20261129a (buộc điện thoại tải lại trang có nút Cua Thường/Gắt + 30).
 
+### [x] NET-CAP — Captive DNS + endpoint kiểm tra Internet (ESP32)
+
+- DNSServer: mọi tên miền -> 192.168.4.1; /generate_204, /gen_204, /hotspot-detect.html,
+  /library/test/success.html, /connecttest.txt, /ncsi.txt.
+- Mục đích: Android/iOS/Windows không đánh dấu AP "không có Internet" rồi tự chuyển Wi-Fi khác.
+- ESP32 1 066 979 B; 39/39 test.
+
 ## 1. Hai điểm hành vi còn thiếu
 
 ### [ ] A1 — Dừng và giữ đúng vị trí khi ngắt tín hiệu (STM32)
@@ -126,7 +133,8 @@
 | `A3` | Nới ngưỡng sẵn sàng 0,3 s | STM32 84 224 B, 39/39 test |
 | `B` | Cua gắt dần + pivot max 3,0 | STM32 84 464 B, 39/39 test |
 | `M` | Hai chế độ cua Thường/Gắt | STM32 84 640 B, ESP32 1 059 371 B, 39/39 |
-| `P30` | Mốc 30 cm/s + ETag mới | STM32 84 748 B, ESP32 1 059 423 B, 39/39 |
+| `P30` | Mốc 30 cm/s + ETag mới | STM32 84 752 B, ESP32 1 059 423 B, 39/39 |
+| `NET-CAP` | Captive DNS + endpoint Internet | ESP32 1 066 979 B, 39/39 |
 | `P1.5` | DTIM=1, beacon 100 ms | ESP32 1 059 143 B, 39/39 test |
 | `P2.2` | Ping WS 1 s | ESP32 1 059 207 B, 39/39 test |
 | `P1.4` | Parse UART trong ISR 200 Hz | STM32 84 264 B, 39/39 test |
