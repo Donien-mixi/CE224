@@ -18,7 +18,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include "hardware_test.h"
 #include "balance_profile.h"
 #include "balance_wire.h"
 #include "phase1_catalog_control.h"
@@ -79,16 +78,13 @@ static uint16_t TestCRC(const uint8_t *data, unsigned length) {
     }
     return crc;
 }
-bool HardwareTest_IsLocked(void){return false;}
-void HardwareTest_Service(void){}
 void Robot_Init(void) {
   /* 1. Khởi tạo còi, LED, cơ cấu chấp hành */
   BuzzerLED_Init();
   Motor_Init();
   Motor_Stop();
   Encoder_Init();
-  Filter_SelectController(bal_controller);
-
+  
   /* Preserve the existing startup motor exercise: PWM 1600, 600 ms per wheel.
    * This is an output command, not proof of supply voltage or motor health. */
 
@@ -168,7 +164,7 @@ void Robot_ImuRecovery(void) {
 }
 
 void Robot_RecalibrateIMU(void) {
-  if (HardwareTest_IsLocked() || s_robot.state==ROBOT_STATE_BALANCING || s_robot.state==ROBOT_STATE_BENCH_TEST) return;
+  if (s_robot.state==ROBOT_STATE_BALANCING || s_robot.state==ROBOT_STATE_BENCH_TEST) return;
   /* Tạm dừng vòng điều khiển 200Hz để tránh truy cập I2C chồng chéo trong lúc
    * hiệu chuẩn */
   HAL_TIM_Base_Stop_IT(&htim4);
@@ -176,7 +172,7 @@ void Robot_RecalibrateIMU(void) {
   /* Calibration invalidates all queued motor actions and previous readiness.
    * A fresh ARM must be requested after a new 200ms stillness dwell. */
   ESP32_Command_t *cmd=ESP32_Comm_GetCommand();
-  cmd->arm_request=cmd->pulse_request=cmd->diag_request=cmd->trigger_calib=0;
+  cmd->arm_request=cmd->trigger_calib=0;
   cmd->drive_epoch=cmd->drive_word=cmd->drive_rx_ms=0;cmd->drive_speed_preset=0;cmd->drive_turn=0;
   s_robot.ready=s_robot.motion_ready=0;bal_still=0;bal_last_cycle=0;
   BalanceGovernor_Reset(&bal_governor);BalanceMotion_Clear(&bal_motion);BalanceTurn_Clear(&bal_turn);
@@ -308,8 +304,7 @@ static void robot_read_inputs(void) {
     if(!t->valid) {bal_imu_failed=true;BalanceStop(32);s_robot.state=ROBOT_STATE_EMERGENCY;}
     else {
         /* No runtime controller switching in the finalized R12 baseline. */
-        t->cmd->profile_request=0;
-        s_robot.pitch=Filter_Complementary_Update(t->imu.gy,t->imu.ax,t->imu.az,0.005f);
+                s_robot.pitch=Filter_Complementary_Update(t->imu.gy,t->imu.ax,t->imu.az,0.005f);
         s_robot.gyro_rate=PITCH_GYRO_SIGN*t->imu.gy;
         Encoder_Update(0.005f);
         s_robot.v_left=Encoder_GetLeftVelocity();s_robot.v_right=Encoder_GetRightVelocity();
@@ -326,7 +321,7 @@ static void robot_check_safe_state(void) {
     RobotTick *t=&bal_tick;
     /* Verify register setup outside IRQ at initialization/recalibration instead. */
     s_robot.v_target=s_robot.steer_cmd=0;
-    if(t->cmd->emergency_stop) {t->cmd->emergency_stop=0;t->cmd->arm_request=t->cmd->pulse_request=t->cmd->profile_request=0;BalanceStop(1);}
+    if(t->cmd->emergency_stop) {t->cmd->emergency_stop=0;t->cmd->arm_request=0;BalanceStop(1);}
     if(!BMI160_CalibrationOK()) {s_robot.fault|=128;bal_still=0;}
     t->norm=t->imu.ax*t->imu.ax+t->imu.ay*t->imu.ay+t->imu.az*t->imu.az;
     t->finite=isfinite(s_robot.pitch)&&isfinite(s_robot.gyro_rate)&&

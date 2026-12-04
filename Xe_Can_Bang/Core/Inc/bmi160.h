@@ -104,7 +104,6 @@ bool BMI160_CalibrationOK(void);
   * @brief  Chạy quy trình kiểm tra toàn diện cảm biến BMI160 trên STM32
   *         (Quét bus I2C, đọc Chip ID 0xD1, khởi tạo, đo bias và in dữ liệu qua UART1)
   */
-void BMI160_Test_Run(void);
 
 #ifdef __cplusplus
 }

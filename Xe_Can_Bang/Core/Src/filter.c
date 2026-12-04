@@ -15,10 +15,6 @@ float Filter_CalibratedRawPitch(float x,float z) {
 
 static float estimated_angle = 0.0f;
 static const float filter_alpha=COMP_FILTER_ALPHA_R12;
-void Filter_SelectController(uint8_t controller) {
-    (void)controller; /* Fixed R12 coefficient; no legacy fallback. */
-}
-float Filter_GetAlpha(void) { return filter_alpha; }
 
 void Filter_Init(float initial_angle)
 {

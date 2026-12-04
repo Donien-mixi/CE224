@@ -13,6 +13,10 @@ RT47 nạp bằng IDE từ source; **không còn gói nhị phân trong repo**. 
 rồi Build/Upload lại.
 Trạng thái và việc còn mở: [`HANDOFF.md`](HANDOFF.md).
 
+![Xe TWIP tại cuộc thi](Docs/images/twip_car.jpg)
+
+*Xe hai bánh tự cân bằng TWIP hoàn thiện, tham gia cuộc thi đồ án.*
+
 ## 1. Kiến trúc
 
 | Khối | Nội dung |
@@ -45,7 +49,7 @@ Trạng thái và việc còn mở: [`HANDOFF.md`](HANDOFF.md).
 | `Xe_Can_Bang/` | Project STM32CubeIDE. Luật điều khiển và giám sát ở `Core/Inc/balance_*.h`, FSM và vòng 200 Hz ở `Core/Src/robot_fsm.c`. |
 | `ESP32_S3_Gateway/` | Sketch Arduino + trang web (`dashboard_html.h`), giao thức UART, phiên điều khiển, log RAM/Flash. |
 | `Simulation/` | Mô hình Scilab, harness native dùng chung header firmware, bộ 36 ca kiểm tra, cấu hình plant. |
-| `tools/` | **38 host test** (38 tệp `test_*.cjs`), script chạy mô phỏng, tải log cứu hộ. Mock gateway cho route test ở `tools/lib/gateway_mock.cjs`. |
+| `tools/` | **39 host test** (39 tệp `test_*.cjs`), script chạy mô phỏng, tải log cứu hộ. Mock gateway cho route test ở `tools/lib/gateway_mock.cjs`. |
 | *(không còn)* | Gói nhị phân đã xoá; firmware nạp bằng IDE, bản cũ nằm trong git history. |
 | `Hardware/` | Schematic, PCB KiCad, thư viện footprint, tài liệu lắp ráp. |
 | `Docs/` | Tài liệu thiết kế + báo cáo các vòng RT22 → RT45 (danh sách ở mục 7). |
@@ -71,7 +75,7 @@ node tools/run_governor_sim.cjs --stress --launch --launch50
 
 | Hạng mục | Kết quả | Điều kiện |
 |---|---|---|
-| Host test | **42/42 pass** | Node.js 24, GCC (msys2); mỗi test tự biên dịch phần C tương ứng |
+| Host test | **39/39 pass** | Node.js 24, GCC (msys2); mỗi test tự biên dịch phần C tương ứng |
 | Mô phỏng native | **36/36 ca đủ 20/20 s** khi chọn mức ≤ 80 (12 stress80 + 12 edge + 12 launch); **35/36** khi chạy MAX 90 | Ca còn lại là pin 11,2 V — đúng vùng bị cấm với mức 90; chạy lại sau RT39, số liệu trùng RT38 |
 | Log xe thật | RT36: 154 s. RT38: 84 s. RT39: **8 log, 1 100 s** (3 lần ngã ở 90, 1 lần cắt motor khi bị giữ) → cơ sở của RT40. RT40 **chưa có log**; RT41 có log 50 s (đường lệnh ổn định, không lần nào >150 ms khi đang có lệnh); RT42 có log 148 s tại nhà (đường lệnh đạt p95 27 ms; 2 lần ngã ở MAX 90 → RT43 sửa); RT43 chưa có log | Pack 11,7 V; xem `Docs/RT36_Sua_4_Loi.md`, `Docs/RT37_Xuat_Phat_Muot.md` |
 | Nguồn ↔ binary | 13/13 tệp khớp `SOURCE_SHA256.json` | Hash tính lại tại máy này, 18/11/2026 |

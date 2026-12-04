@@ -2,7 +2,7 @@
 const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict');
 const dir='.build/bmi160_host';fs.mkdirSync(dir,{recursive:true});
 const header=fs.readFileSync('Xe_Can_Bang/Core/Inc/bmi160.h','utf8').replace(/^#include "[^\n]+\r?\n/gm,'');
-const driver=fs.readFileSync('Xe_Can_Bang/Core/Src/bmi160.c','utf8').split('void BMI160_Test_Run(void)')[0].replace(/^#include "[^\n]+\r?\n/gm,'');
+const driver=fs.readFileSync('Xe_Can_Bang/Core/Src/bmi160.c','utf8').replace(/^#include "[^\n]+\r?\n/gm,'');
 const mock=String.raw`
 #include <assert.h>
 #include <stdbool.h>

@@ -31,7 +31,6 @@
 #include "esp32_comm.h"
 #include "bmi160.h"
 #include "motor.h"
-#include "hardware_test.h"
 #include <stdio.h>
 /* USER CODE END Includes */
 
@@ -107,13 +106,11 @@ int main(void)
   /* [TEST RIÊNG CẢM BIẾN BMI160 — chạy độc lập, KHÔNG vào vòng lặp cân bằng]
    * Bỏ dấu comment dòng dưới để quét I2C, đọc CHIP_ID và in dữ liệu IMU ra USART1 (PB6 TX, 115200).
    * LƯU Ý: hàm này lặp vô hạn (blocking) — dùng khi test cảm biến riêng, không cần động cơ/web. */
-  // BMI160_Test_Run();
-
+  
   /* [CHẾ ĐỘ TEST ĐỘNG CƠ LIÊN TỤC & ĐO ÁP VOM]
    * Bỏ dấu comment dòng dưới nếu muốn xe chạy lặp vô hạn (Trái 2s -> Phải 2s -> Cả 2 2s)
    * để quan sát động cơ quay hoặc dùng đồng hồ VOM đo điện áp kích tại PA8..PA11: */
-  // Motor_Test_Run();
-
+  
   /* Khởi tạo toàn bộ driver linh kiện và thuật toán */
   Robot_Init();
 
@@ -130,7 +127,6 @@ int main(void)
     /* 1. Xử lý giải mã lệnh UART từ ESP32-S3 qua DMA buffer
      * The parser masks only TIM4 around complete command publication.
      * UART DMA recovery and byte scanning run with interrupts enabled. */
-    HardwareTest_Service();
     Robot_ImuRecovery();   /* thu lai BMI160 sau va dap, khong can tat nguon */
 
     /* 2. Xử lý yêu cầu hiệu chuẩn lại IMU từ web ($CALIB) — chạy NGOÀI ngắt 200Hz */
@@ -202,8 +198,7 @@ void SystemClock_Config(void)
   * LÝ DO: USART1 dùng chung cho DMA Telemetry ($TEL) và DMA RX lệnh ($CMD).
   *        Nếu dùng HAL_UART_Transmit() sẽ xung đột trạng thái gState với DMA.
   *        Ghi thẳng USART1->DR chỉ an toàn cho các hàm test blocking
-  *        (BMI160_Test_Run) chạy TRƯỚC vòng lặp chính, khi telemetry chưa hoạt động.
-  */
+   */
 int __io_putchar(int ch)
 {
   while ((USART1->SR & USART_SR_TXE) == 0U) { }

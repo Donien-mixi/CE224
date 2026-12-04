@@ -22,16 +22,10 @@ extern "C" {
 
 /* Cấu trúc dữ liệu nhận từ ESP32 */
 typedef struct {
-    float   v_target;       // Vận tốc đặt (m/s)
-    float   steer_cmd;      // Lệnh lái rẽ (thang PWM, mặc định 0)
-    uint8_t is_racing;      // 1: Chế độ đua (góc nghiêng tối đa 15 deg), 0: Thường (8 deg)
     uint8_t trigger_calib;  // Cờ yêu cầu hiệu chuẩn IMU
     uint8_t emergency_stop; // Cờ dừng khẩn cấp
-    uint8_t arm_request, diag_request, pulse_request;
-    volatile uint8_t profile_request; // reserved legacy mailbox; cleared, no switching
+    uint8_t arm_request;
     uint8_t arm_profile; // must be12; stale ARM for another law is rejected
-    int8_t pulse_direction;
-    uint8_t bench_test;     // 1: Chế độ test quay bánh trực tiếp trên bàn, 0: Cân bằng tự động
     uint32_t last_cmd_time; // Thời điểm nhận gói tin cuối (dùng cho Failsafe timeout)
     uint32_t arm_drive_epoch;
     volatile uint32_t drive_epoch;

@@ -9,7 +9,6 @@
 
 #include "esp32_comm.h"
 #include "usart.h"
-#include "hardware_test.h"
 #include "robot_fsm.h"
 #include <math.h>
 #include <stdio.h>
@@ -22,12 +21,8 @@ static uint16_t s_rx_read_idx = 0;
 static uint8_t s_tx_dma_buf[ESP32_TX_BUF_SIZE];
 
 static ESP32_Command_t s_command = {
-    .v_target = 0.0f,
-    .steer_cmd = 0.0f,
-    .is_racing = 0,
     .trigger_calib = 0,
     .emergency_stop = 0,
-    .bench_test = 0,
     .last_cmd_time = 0
 };
 
@@ -76,7 +71,6 @@ static void Parse_Packet(const char* packet)
     if(strncmp(packet,"$ARM,",5)&&strncmp(packet,"$MOVE8,",7)&&strcmp(packet,"$PING")&&strcmp(packet,"$STOP")&&strcmp(packet,"$CALIB"))return;
 
     /* Diagnostic mode accepts STOP only, including after finishing or aborting. */
-    if (HardwareTest_IsLocked() && strncmp(packet, "$STOP", 5) != 0) return;
     if (s_command.trigger_calib && strcmp(packet,"$PING") && strncmp(packet,"$STOP",5)) return;
     if (!strncmp(packet,"$ARM,",5)) {
         int profile=0;unsigned epoch=0;char tail,canonical[48];
@@ -86,8 +80,8 @@ static void Parse_Packet(const char* packet)
             arm_valid=!strcmp(packet,canonical);
         }
         if(arm_valid &&
-           !s_command.emergency_stop && !s_command.profile_request && !s_command.trigger_calib &&
-           !s_command.pulse_request && !s_command.diag_request && Robot_GetData()->state!=ROBOT_STATE_CALIBRATING &&
+           !s_command.emergency_stop && !s_command.trigger_calib &&
+           Robot_GetData()->state!=ROBOT_STATE_CALIBRATING &&
            Robot_GetData()->state!=ROBOT_STATE_BENCH_TEST && Robot_GetData()->state!=ROBOT_STATE_BALANCING) {
             s_command.arm_drive_epoch=epoch;
             s_command.arm_profile=12;s_command.arm_request=1;
@@ -102,25 +96,19 @@ static void Parse_Packet(const char* packet)
         s_command.drive_rx_ms=HAL_GetTick();s_command.drive_turn=(int8_t)p.turn;s_command.drive_speed_preset=(uint8_t)p.preset;s_command.drive_turn_sharp=(uint8_t)p.sharp;
         s_command.drive_word=(p.sequence<<2)|(p.direction>0?1U:p.direction<0?2U:0U);
         s_command.last_cmd_time=HAL_GetTick();
-    } else if (!strncmp(packet,"$MOVE,",6)) {
-        return; // SPEED2-only command cannot preserve an old turn by accident.
     } else if (!strcmp(packet,"$PING")) {
         s_command.last_cmd_time=HAL_GetTick();
     } else if (strncmp(packet, "$CALIB", 6) == 0) {
         if (!strcmp(packet,"$CALIB") && !s_command.emergency_stop &&
             Robot_GetData()->state!=ROBOT_STATE_BALANCING && Robot_GetData()->state!=ROBOT_STATE_BENCH_TEST &&
             Robot_GetData()->state!=ROBOT_STATE_CALIBRATING) {
-            s_command.arm_request=s_command.pulse_request=s_command.diag_request=0;
+            s_command.arm_request=0;
             s_command.trigger_calib=1;
         }
     } else if (strncmp(packet, "$STOP", 5) == 0) {
         s_command.emergency_stop = 1;
-        s_command.arm_request=0;s_command.pulse_request=0;s_command.diag_request=0;s_command.trigger_calib=0;
-        s_command.profile_request=0;s_command.arm_profile=0;
+        s_command.arm_request=0;s_command.trigger_calib=0;
         s_command.drive_epoch=s_command.drive_word=s_command.drive_rx_ms=0;s_command.drive_speed_preset=0;s_command.drive_turn=0;s_command.drive_turn_sharp=0;
-        s_command.v_target = 0.0f;
-        s_command.steer_cmd = 0.0f;
-        s_command.bench_test = 0;
     }
 }
 
@@ -203,8 +191,6 @@ static void esp32_comm_process_inner(void)
 
     /* 3. Failsafe Timeout: Mất kết nối điều khiển quá 1000ms -> Dừng ga/lái */
     if (HAL_GetTick() - s_command.last_cmd_time > 1000) {
-        s_command.v_target = 0.0f;
-        s_command.steer_cmd = 0.0f;
     }
 }
 
