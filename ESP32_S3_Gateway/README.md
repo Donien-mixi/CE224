@@ -1,4 +1,4 @@
-> **Trạng thái đồ án · 18/11/2026.** Nền R12 đã được thử cân bằng và dựng từ 60°. Điều khiển web có 8 hướng và log. Workspace đang ở **RT38-CONT / NET38**, đã build, kiểm thử trên máy và push Git. Mô hình tính pin kê thêm 10 mm. PCB một mặt đồng đã qua kiểm tra KiCad với 31 dây cầu. Xem [tổng quan và các việc còn mở](../Docs/Tong_Quan_Do_An.md).
+> **Trạng thái đồ án · 18/11/2026.** Nền R12 đã được thử cân bằng và dựng từ 60°. Điều khiển web có 8 hướng và log. Workspace đang ở **RT38-CONT / NET38**, đã build, kiểm thử trên máy và push Git. Mô hình tính pin kê thêm 10 mm. PCB một mặt đồng đã qua kiểm tra KiCad với 31 dây cầu. Tài liệu tổng quan đồ án giữ ngoài repo (`Docs/`).
 
 > Các mô tả theo phiên bản cũ bên dưới là tài liệu đối chiếu. Dùng tổng quan phía trên để xác định cấu hình hiện hành.
 
@@ -13,8 +13,8 @@ NET38 chỉ đổi literal build ID so với NET36; hành vi gateway không đ�
 chạy, theo thứ tự:
 
 - **NET34/35/36**: hạ TX Wi-Fi xuống **11 dBm**, **không ghi Flash khi xe đang cân bằng/chạy** (archive
-  task chỉ ghi khi đã `settled`) — log RT34 có `reset=power_on`, hết brownout. Xem
-  [RT33](../Docs/RT33_On_Dinh_Ket_Noi.md).
+  task chỉ ghi khi đã `settled`) — log RT34 có `reset=power_on`, hết brownout. Xem báo cáo RT33
+  (giữ ngoài repo).
 - **NET33**: ba nút **50 / 80 / MAX 90**, trần 0,90 m/s; log 122 byte/40 cột/50 Hz.
 - **NET21**: SoftAP bật trước khi chuẩn bị log; trang tự đóng WebSocket nếu 3 s không nhận khung;
   route log/archive trả tên tệp trần; nút **SỬA VÙNG LOG FLASH** khi volume không mount.

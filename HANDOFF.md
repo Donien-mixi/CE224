@@ -1,5 +1,9 @@
 # Bàn giao đồ án TWIP — 19/11/2026 (bản RT40)
 
+> **Cấu trúc repo:** `Docs/` (tài liệu thiết kế + báo cáo từng vòng) và `tools/` (host test, công cụ)
+> **chỉ giữ trên máy, không nằm trong repo**. Mọi đường dẫn `Docs/…` và `tools/…` trong tệp này là
+> đường dẫn trên máy tác giả. Harness mô phỏng đã chuyển vào repo tại `Simulation/tools/run_governor_sim.cjs`.
+
 # (dòng dưới là bản hiện hành RT41)
 > **Bản hiện hành: STM32 `BAL-20261121-R12-8DIR-RT47-SLIM` + ESP32 `TWIP-WEB-20261121-BAL-R12-8DIR-RT47-SLIM-NET47`.**
 > **RT47 (21/11) — hoàn tất dọn code, KHÔNG đổi hành vi điều khiển:** tách nốt `balance_governor.h` (129 → **31**
@@ -18,11 +22,11 @@
 > Kiểm: **38/38** host test, **3 bộ mô phỏng 73/73 tệp trùng**, bước 1–3 `.bin` **giống từng byte**
 > (`3921ebd5…`), bước 4 đối chiếu **9 236 ký tự câu lệnh khớp**.
 > **Lượt chạy đầu là nghiệm thu:** `robot_fsm.c` không có test tự động → chạy đúng 6 bước trong
-> [`Docs/RT45_Log_Dau_Tien.md`](Docs/RT45_Log_Dau_Tien.md); nếu bất thường thì `git checkout` bản cũ rồi nạp lại.
+> `Docs/RT45_Log_Dau_Tien.md`; nếu bất thường thì `git checkout` bản cũ rồi nạp lại.
 > **Đã chạy thử trên xe 21/11** (`output/RT45/…`, 30 000 mẫu / 600 s): `crc_errors=0`, `fault=0` toàn bộ,
 > `exec` p95 **660 µs**, `age` p95 28 ms, REC1 **5/5 episode tự thoát không cắt motor**, MAX 90 đạt
 > 0,883 m/s với duty p95 0,915, cua 4 hướng không ngã. Chi tiết + 3 khoảng trống:
-> [`Docs/RT45_Log_Dau_Tien.md`](Docs/RT45_Log_Dau_Tien.md).
+> `Docs/RT45_Log_Dau_Tien.md`.
 >
 > **BẢN TRƯỚC — RT44 (20/11):** log RT42+RT41 ở MAX 90, cùng lệnh 1,15 rad/s: yaw thực trải **0,90–1,38 rad/s**
 > (lệch 53 %), vượt tới 20 %, dao động tới 0,38 rad/s; hai hướng xấu nhất cần **bánh trái** nhanh nhất
@@ -55,7 +59,7 @@
 > `/network-status` báo `channel`). **Không đổi một dòng nào của luật điều khiển** — `git diff` chỉ có
 > `usart.c`, `.ioc`, tệp ESP32 và build ID; text/data/bss STM32 **giống hệt RT40**. Năm đề xuất còn lại
 > (WS core 0, bỏ HTTP poll, payload nhỏ, lệnh nhị phân) **không làm** vì lý do đo được — xem
-> [`Docs/RT41_Duong_Truyen.md`](Docs/RT41_Duong_Truyen.md) mục 4. Đo đường lệnh trên 6 log RT39
+> `Docs/RT41_Duong_Truyen.md` mục 4. Đo đường lệnh trên 6 log RT39
 > (25 481 mẫu): `age` p50 13 ms / p95 28 ms, khoảng cách gói lệnh p95 35 ms, chỉ 0,1–0,2 % vượt 60 ms.
 > **Phải nạp cả hai board** (UART đổi hai đầu). Bản nạp: `RT41_LINK_20261120 (đã xoá khỏi cây, còn trong git history)`.
 
@@ -72,7 +76,7 @@
 > **duty 1,00** khi đang cua → nhả lệnh thì yaw brake làm trục vọt −0,72 → −0,95 m/s → thân quật −56°.
 > Ba sửa: (1) ngưỡng nghiêng khi có lệnh **12° → 16°**; (2) hạn REC1 **4 s → 8 s**; (3) **trần cua theo
 > duty còn dư** (hạ tham chiếu khi có bánh ≥96 % duty, sàn 0,72, hồi khi ≤90 %). Chi tiết:
-> [`Docs/RT40_Het_Ngap_Ngung.md`](Docs/RT40_Het_Ngap_Ngung.md).
+> `Docs/RT40_Het_Ngap_Ngung.md`.
 
 > **Bản hiện hành: STM32 `BAL-20261119-R12-8DIR-RT39-CORNER` + ESP32 `TWIP-WEB-20261119-BAL-R12-8DIR-RT39-CORNER-NET39`.**
 > Ba mức tốc độ **50 / 80 / 90 cm/s**, bù lệch bánh trái **+110 PWM**, cua **0,719 m/s (72 cm/s)** ở cả
@@ -89,27 +93,27 @@
 > 0,749, nên **mỗi lần vào cua / nhả lệnh đều bị coi là vượt tốc độ**. Hai sửa: (1) **một** guard duy
 > nhất so với **trần interlock** `max(envelope, |v_ref|+0,12)` và cần **100 ms** bằng chứng; (2) trần
 > cua 0,90 → **0,87** để bánh ngoài còn ~10 % duty (duty từng ghim 1,00 ở 33 % số mẫu cua lùi-phải).
-> Chi tiết: [`Docs/RT39_Cua_80_Khong_Khung.md`](Docs/RT39_Cua_80_Khong_Khung.md).
+> Chi tiết: `Docs/RT39_Cua_80_Khong_Khung.md`.
 >
 > **RT38 (18/11, phản hồi trên RT37):** ở 90 xe trôi/khựng; ở 50–80 đổi hướng đột ngột thì xe phải
 > khựng giữ cân bằng. Log RT36 `(2)(5)` cho thấy ngay sau đảo chiều ±0,8–0,9 m/s có **72 % mẫu bị
 > phanh** và **52 % vào REC1**, tốc độ không về 0,5 trong 1,2 s. Ba sửa: (1) giữ lệnh cũ tối đa
 > **120 ms** khi nút gửi neutral (đổi hướng = đảo chiều liên tục, không phanh); (2) mốc vượt 20 cm thì
 > **neo mốc và giữ tốc độ** khi xe đang chạy thay vì cắt về 0; (3) khi đang giữ lệnh, gyro ≥150 °/s phải
-> duy trì **60 ms** mới vào REC1. Chi tiết: [`Docs/RT38_Chuyen_Huong_Lien_Tuc.md`](Docs/RT38_Chuyen_Huong_Lien_Tuc.md).
+> duy trì **60 ms** mới vào REC1. Chi tiết: `Docs/RT38_Chuyen_Huong_Lien_Tuc.md`.
 >
 > **RT37 (18/11, log `(2)(5)` của RT36):** xuất phát mất 2,6–5,5 s mới đạt 90 % mốc, governor `limited`
 > 25–44 % 2 s đầu, pitch 7–12° — nguyên nhân là ngưỡng nghiêng governor 9°/11° thấp hơn độ ngả bình
 > thường khi tăng tốc. RT37 nâng thành **10°/13°**; thử giảm gia tốc mồi (0,70→0,45) hoặc nâng crawl
 > (0,06→0,12) đều làm mô phỏng xấu đi (9–10/12), nên giữ nguyên ramp. Chi tiết:
-> [`Docs/RT37_Xuat_Phat_Muot.md`](Docs/RT37_Xuat_Phat_Muot.md). Log đó cũng xác nhận **realtime đúng**:
+> `Docs/RT37_Xuat_Phat_Muot.md`. Log đó cũng xác nhận **realtime đúng**:
 > `dt` 4 996–5 009 µs, `exec` p95 648 µs, 0 drops, tuổi lệnh p95 27 ms.
 >
 > **RT36 (18/11) sửa 4 lỗi từ 4 log RT34:** (1) tiến chỉ 0,79–0,84 vì governor kẹp mốc khi áp lực do
 > lag — giờ chỉ kẹp khi duty > 0,95; (2) cua trái chậm hơn cua phải vì cùng lý do; (3) cua phải-lùi
 > ngập ngừng vì trần ngang tính theo `|v|` đo — giờ tính theo tốc độ lệnh; (4) đứng yên dao động 3–11 cm
 > vì mốc cách 7 cm — giờ mốc tự chảy về vị trí sau 3 s đứng yên. Trần cua hạ 0,95 → 0,90 (≈0,75 m/s) và
-> ramp phanh nhả 0,65 → 0,85 m/s². Chi tiết + số đo: [`Docs/RT36_Sua_4_Loi.md`](Docs/RT36_Sua_4_Loi.md).
+> ramp phanh nhả 0,65 → 0,85 m/s². Chi tiết + số đo: `Docs/RT36_Sua_4_Loi.md`.
 >
 > **Thay đổi so với bản bàn giao 17/11:** đã xoá hai worktree thử `D:\DA_HTN_speed086`
 > (nhánh `test/speed-086` @ `7ec9f0e`) và `D:\DA_HTN_speed090` (`test/speed-090` @ `6bc90ac`) cùng hai
@@ -121,7 +125,7 @@ Xe đã chốt phần điều khiển: cân bằng, 3 mức tốc độ, 8 hư�
 **Không có thay đổi hành vi firmware nào đang dở.** Việc còn mở đều là phần cứng/cơ khí và một thao tác
 format vùng log Flash (mục 6).
 
-> **Dọn code đã xong 6/6 bước** (kế hoạch + bằng chứng: [`Docs/Ke_Hoach_Don_Code.md`](Docs/Ke_Hoach_Don_Code.md)),
+> **Dọn code đã xong 6/6 bước** (kế hoạch + bằng chứng: `Docs/Ke_Hoach_Don_Code.md`),
 > không đổi hành vi điều khiển, không bump build ID:
 > Bước 6 tách 3 module `.c` + hook governor thành hàm yếu (`c8c299c`, `d42131d`, `70a89a2`); bước 1 gom 55
 > thông số vào [`Core/Inc/tuning.h`](Xe_Can_Bang/Core/Inc/tuning.h) (`de3b7c8`) — `.bin` giống từng byte;
@@ -143,8 +147,8 @@ format vùng log Flash (mục 6).
 3. Mục 3 — chức năng đang chạy kèm số đo, nhãn **đã kiểm trên xe** / chưa.
 4. Mục 6 — việc còn mở; mục 7 — quy tắc bắt buộc khi sửa firmware.
 
-Luật điều khiển chi tiết: [`Docs/Thuat_Toan_Dieu_Khien.md`](Docs/Thuat_Toan_Dieu_Khien.md).
-Thông số cơ–điện–encoder: [`Docs/Thong_So_Xe_Hien_Tai.md`](Docs/Thong_So_Xe_Hien_Tai.md).
+Luật điều khiển chi tiết: `Docs/Thuat_Toan_Dieu_Khien.md`.
+Thông số cơ–điện–encoder: `Docs/Thong_So_Xe_Hien_Tai.md`.
 
 ## 2. Kiến trúc điều khiển
 
@@ -245,7 +249,7 @@ P6 là **khoản cộng duy nhất** trong hệ và là hằng số cơ khí đ�
 | REC1 khi đang giữ lệnh | gyro ≥150 °/s phải duy trì 60 ms mới vào REC1; không có lệnh vẫn vào ngay (RT38) | Có — log RT45 21/11 |
 | Bù bánh trái | +110 PWM (đo +98 tiến / +160 lùi / +166 quay), dead-band 0,5, kẹp ±2499, đặt **sau** phân bổ R12 | Có — log RT30/RT31 |
 | Log / web | 122 B, 40 cột, 50 Hz; `/ui/r12`; SoftAP; TX 11 dBm; chỉ ghi Flash khi xe dừng | Có — `reset=power_on`, hết brownout |
-| **Refactor RT45** (3 module `.c`, `tuning.h`, `robot_fsm.c` 9 hàm) | hành vi không đổi; log đầu tiên 600 s | **Có — log RT45 21/11:** 30 000 mẫu, `fault=0`, `exec` p95 **660 µs**, REC1 5/5 tự thoát, MAX 90 đạt 0,883 m/s. Chi tiết: [`Docs/RT45_Log_Dau_Tien.md`](Docs/RT45_Log_Dau_Tien.md) |
+| **Refactor RT45** (3 module `.c`, `tuning.h`, `robot_fsm.c` 9 hàm) | hành vi không đổi; log đầu tiên 600 s | **Có — log RT45 21/11:** 30 000 mẫu, `fault=0`, `exec` p95 **660 µs**, REC1 5/5 tự thoát, MAX 90 đạt 0,883 m/s. Chi tiết: `Docs/RT45_Log_Dau_Tien.md` |
 | Mô phỏng | dùng chính header firmware; đường bánh fit từ log `(1)(5)` (lệch 1–2 %) | Không áp dụng |
 
 ## 4. Repo, build, nạp
@@ -294,12 +298,14 @@ ESP32_S3_Gateway` rồi Build/Upload lại (**cả hai** board), sau đó `git c
 ### 4.4 Kiểm chứng
 
 ```powershell
+# Bộ host test nằm trong tools/ — chỉ có trên máy, không đưa lên repo (.gitignore).
 Get-ChildItem tools/test_*.cjs | ForEach-Object { node $_.FullName }   # 41/41
 node tools/test_build_id_sync.cjs
 
-node tools/run_governor_sim.cjs --stress                               # 12 ca
-node tools/run_governor_sim.cjs --stress --edge                        # 12 ca
-node tools/run_governor_sim.cjs --stress --launch --launch50           # 12 ca
+# Harness mô phỏng nằm trong repo:
+node Simulation/tools/run_governor_sim.cjs --stress                     # 12 ca
+node Simulation/tools/run_governor_sim.cjs --stress --edge              # 12 ca
+node Simulation/tools/run_governor_sim.cjs --stress --launch --launch50 # 12 ca
 ```
 
 - Host test: **38/38 bộ** PASS (38 tệp `test_*.cjs`) + 9 probe hằng số cũ phải
@@ -319,7 +325,7 @@ node tools/run_governor_sim.cjs --stress --launch --launch50           # 12 ca
    `BAL-20261121-R12-8DIR-RT47-SLIM`.
 4. Quay lui: `git checkout <commit cũ> -- Xe_Can_Bang ESP32_S3_Gateway` → Build/Upload lại cả hai board.
 
-Chi tiết từng bước IDE: [`Docs/Nap_Bang_IDE.md`](Docs/Nap_Bang_IDE.md).
+Chi tiết từng bước IDE: `Docs/Nap_Bang_IDE.md`.
 
 ## 5. Quy tắc vận hành
 
@@ -338,7 +344,7 @@ Chi tiết từng bước IDE: [`Docs/Nap_Bang_IDE.md`](Docs/Nap_Bang_IDE.md).
 ## 6. Việc còn mở (theo thứ tự)
 
 1. **Ba khoảng trống của log RT45 21/11** (đã có 600 s, `fault=0`, REC1 5/5 tự thoát — xem
-   [`Docs/RT45_Log_Dau_Tien.md`](Docs/RT45_Log_Dau_Tien.md)): (a) **mốc 50 chưa lái** (5,4 s ở preset 0
+   `Docs/RT45_Log_Dau_Tien.md`): (a) **mốc 50 chưa lái** (5,4 s ở preset 0
    nhưng 0 mẫu có lệnh); (b) **MAX 90 thẳng chỉ ~2,6 s** ở `|v|>0,6` — cần giữ 0,90 m/s ≥ 5 s khi pin
    ≥ 12,0 V để kiểm trần duty ổn định; (c) **chưa có nhịp STOP trong file** (`GSTOP` ở 688 s, log đóng ở
    638,7 s). Đạt khi: 50 và 80 tiến/lùi đều bám `v_ref`; MAX 90 thẳng `duty` p95 < 0,95; STOP dừng ngay,
@@ -347,7 +353,7 @@ Chi tiết từng bước IDE: [`Docs/Nap_Bang_IDE.md`](Docs/Nap_Bang_IDE.md).
    “SỬA VÙNG LOG FLASH” **một lần khi motor đã dừng** (xe đứng yên, chỉ ESP32 chạy), rồi kiểm
    `archive_saved > 0` trong log kế tiếp.
 3. **Nguồn 5 V/3V3 tại ESP32**: thêm 1000 µF low-ESR + 100/10 µF, cấp từ nhánh riêng. Brownout đã
-   hết nhờ hạ TX 11 dBm nhưng đây vẫn là gốc rễ phần cứng ([RT33](Docs/RT33_On_Dinh_Ket_Noi.md)).
+   hết nhờ hạ TX 11 dBm nhưng đây vẫn là gốc rễ phần cứng (`Docs/RT33_On_Dinh_Ket_Noi.md`).
 4. **Nghiêng khi cua trái** còn lớn hơn cua phải (~5° so với ~1,4°) dù tốc độ quay đã cân — phần
    cơ khí (motor/hộp giảm tốc trái), không sửa được bằng gain. Log RT38 `(39)` định lượng thêm: bánh
    **trái cần ~11 % duty/1 m/s** nhiều hơn bánh phải ở **mọi** hướng (1,135 so với 1,012 ở lùi-phải);
@@ -379,23 +385,23 @@ Chi tiết từng bước IDE: [`Docs/Nap_Bang_IDE.md`](Docs/Nap_Bang_IDE.md).
 
 | Tài liệu | Nội dung |
 |---|---|
-| [`Docs/Tong_Quan_Do_An.md`](Docs/Tong_Quan_Do_An.md) | Tổng quan đồ án, kiến trúc hệ |
-| [`Docs/Tinh_Nang_Xe_Hien_Hanh.md`](Docs/Tinh_Nang_Xe_Hien_Hanh.md) | Chức năng đang chạy kèm số đo |
-| [`Docs/Thuat_Toan_Dieu_Khien.md`](Docs/Thuat_Toan_Dieu_Khien.md) | Luật điều khiển và các lớp giám sát |
-| [`Docs/Thong_So_Xe_Hien_Tai.md`](Docs/Thong_So_Xe_Hien_Tai.md) | Cơ khí, điện, encoder, đường đặc tính bánh |
-| [`Docs/Bang_Ma_Loi_Tu_Dong_Dung.md`](Docs/Bang_Ma_Loi_Tu_Dong_Dung.md) | Mọi trường hợp firmware tự cắt motor |
-| [`Docs/Phan_Cung_Va_Ket_Noi.md`](Docs/Phan_Cung_Va_Ket_Noi.md) | Phần cứng và đấu dây |
+| `Docs/Tong_Quan_Do_An.md` | Tổng quan đồ án, kiến trúc hệ |
+| `Docs/Tinh_Nang_Xe_Hien_Hanh.md` | Chức năng đang chạy kèm số đo |
+| `Docs/Thuat_Toan_Dieu_Khien.md` | Luật điều khiển và các lớp giám sát |
+| `Docs/Thong_So_Xe_Hien_Tai.md` | Cơ khí, điện, encoder, đường đặc tính bánh |
+| `Docs/Bang_Ma_Loi_Tu_Dong_Dung.md` | Mọi trường hợp firmware tự cắt motor |
+| `Docs/Phan_Cung_Va_Ket_Noi.md` | Phần cứng và đấu dây |
 | [`Huong_Dan_Di_Day_Toan_Bo_He_Thong.md`](Huong_Dan_Di_Day_Toan_Bo_He_Thong.md) | Hướng dẫn đi dây toàn bộ hệ |
-| [`Docs/Roadmap_Do_An.md`](Docs/Roadmap_Do_An.md), [`Docs/Phat_Trien_Tiep.md`](Docs/Phat_Trien_Tiep.md) | Phương pháp và hướng tiếp |
-| [`Docs/RT36_Sua_4_Loi.md`](Docs/RT36_Sua_4_Loi.md) | 4 lỗi từ log 18/11: số đo trước/sau, cách sửa, giới hạn |
-| [`Docs/RT37_Xuat_Phat_Muot.md`](Docs/RT37_Xuat_Phat_Muot.md) | Ngập ngừng khi xuất phát/tăng tốc, kiểm tra realtime, 3 phương án đã thử |
-| [`Docs/RT38_Chuyen_Huong_Lien_Tuc.md`](Docs/RT38_Chuyen_Huong_Lien_Tuc.md) | Khựng khi đổi hướng và ở 90 cm/s; số đo, 3 sửa, giới hạn |
-| [`Docs/RT39_Cua_80_Khong_Khung.md`](Docs/RT39_Cua_80_Khong_Khung.md) | 80 cm/s khựng/dừng lâu khi cua ở cả 4 hướng; 12 cước REC1, bất đối xứng bánh trái, 2 sửa |
-| [`Docs/RT40_Het_Ngap_Ngung.md`](Docs/RT40_Het_Ngap_Ngung.md) | 8 log RT39 (1 100 s): 8,4 s ngập ngừng do độ ngả phanh, cắt motor khi bị giữ, 3 lần ngã khi rẽ ở 90 vì bánh ghim duty |
-| [`Docs/RT41_Duong_Truyen.md`](Docs/RT41_Duong_Truyen.md) | **Mới:** đo đường lệnh (age p95 28 ms), UART 921600, chọn kênh Wi-Fi, và lý do không làm 5/7 đề xuất |
-| [`Docs/RT45_Clean_Code_Thay_Doi.md`](Docs/RT45_Clean_Code_Thay_Doi.md) | **Mới:** tổng thể thay đổi của đợt dọn code (bảng trước/sau, bất biến, chuỗi bằng chứng, chỗ còn có thể cải thiện) |
-| [`Docs/RT45_Log_Dau_Tien.md`](Docs/RT45_Log_Dau_Tien.md) | **Mới:** log RT45 đầu tiên trên xe — toàn vẹn, REC1 5/5, MAX 90, 3 khoảng trống |
-| Báo cáo vòng | [RT22](Docs/RT22_Doi_Xung_Va_Be_Huong.md) · [RT23](Docs/RT23_Nut_That_Va_Loi_Toc_Do.md) · [RT24](Docs/RT24_Taper_Nghieng_Quay_Trai.md) · [RT27](Docs/RT27_Tro_Ve_Nen_RT21_Chong_Chiu.md) · [RT28](Docs/RT28_Giu_Moc_Vi_Tri_Khi_Bi_Day.md) · [RT29](Docs/RT29_Tu_Ngat_4096.md) · [RT32](Docs/RT32_Bo_Toc_Do_50_80_90.md) · [RT33](Docs/RT33_On_Dinh_Ket_Noi.md) · [RT34](Docs/RT34_Cua_Muot.md) · [RT35](Docs/RT35_Mo_Phong_Khop_Log.md) · [RT36](Docs/RT36_Sua_4_Loi.md) · [RT37](Docs/RT37_Xuat_Phat_Muot.md) · [RT38](Docs/RT38_Chuyen_Huong_Lien_Tuc.md) · [RT39](Docs/RT39_Cua_80_Khong_Khung.md) · [RT40](Docs/RT40_Het_Ngap_Ngung.md) · [RT41](Docs/RT41_Duong_Truyen.md) |
+| `Docs/Roadmap_Do_An.md`, `Docs/Phat_Trien_Tiep.md` | Phương pháp và hướng tiếp |
+| `Docs/RT36_Sua_4_Loi.md` | 4 lỗi từ log 18/11: số đo trước/sau, cách sửa, giới hạn |
+| `Docs/RT37_Xuat_Phat_Muot.md` | Ngập ngừng khi xuất phát/tăng tốc, kiểm tra realtime, 3 phương án đã thử |
+| `Docs/RT38_Chuyen_Huong_Lien_Tuc.md` | Khựng khi đổi hướng và ở 90 cm/s; số đo, 3 sửa, giới hạn |
+| `Docs/RT39_Cua_80_Khong_Khung.md` | 80 cm/s khựng/dừng lâu khi cua ở cả 4 hướng; 12 cước REC1, bất đối xứng bánh trái, 2 sửa |
+| `Docs/RT40_Het_Ngap_Ngung.md` | 8 log RT39 (1 100 s): 8,4 s ngập ngừng do độ ngả phanh, cắt motor khi bị giữ, 3 lần ngã khi rẽ ở 90 vì bánh ghim duty |
+| `Docs/RT41_Duong_Truyen.md` | **Mới:** đo đường lệnh (age p95 28 ms), UART 921600, chọn kênh Wi-Fi, và lý do không làm 5/7 đề xuất |
+| `Docs/RT45_Clean_Code_Thay_Doi.md` | **Mới:** tổng thể thay đổi của đợt dọn code (bảng trước/sau, bất biến, chuỗi bằng chứng, chỗ còn có thể cải thiện) |
+| `Docs/RT45_Log_Dau_Tien.md` | **Mới:** log RT45 đầu tiên trên xe — toàn vẹn, REC1 5/5, MAX 90, 3 khoảng trống |
+| Báo cáo vòng | `Docs/RT22_Doi_Xung_Va_Be_Huong.md` · `Docs/RT23_Nut_That_Va_Loi_Toc_Do.md` · `Docs/RT24_Taper_Nghieng_Quay_Trai.md` · `Docs/RT27_Tro_Ve_Nen_RT21_Chong_Chiu.md` · `Docs/RT28_Giu_Moc_Vi_Tri_Khi_Bi_Day.md` · `Docs/RT29_Tu_Ngat_4096.md` · `Docs/RT32_Bo_Toc_Do_50_80_90.md` · `Docs/RT33_On_Dinh_Ket_Noi.md` · `Docs/RT34_Cua_Muot.md` · `Docs/RT35_Mo_Phong_Khop_Log.md` · `Docs/RT36_Sua_4_Loi.md` · `Docs/RT37_Xuat_Phat_Muot.md` · `Docs/RT38_Chuyen_Huong_Lien_Tuc.md` · `Docs/RT39_Cua_80_Khong_Khung.md` · `Docs/RT40_Het_Ngap_Ngung.md` · `Docs/RT41_Duong_Truyen.md` |
 
 ## 9. Lịch sử
 

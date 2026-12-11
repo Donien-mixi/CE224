@@ -13,7 +13,7 @@ RT47 nạp bằng IDE từ source; **không còn gói nhị phân trong repo**. 
 rồi Build/Upload lại.
 Trạng thái và việc còn mở: [`HANDOFF.md`](HANDOFF.md).
 
-![Xe TWIP tại cuộc thi](Docs/images/twip_car.jpg)
+![Xe TWIP tại cuộc thi](Hardware/images/twip_car.jpg)
 
 *Xe hai bánh tự cân bằng TWIP hoàn thiện, tham gia cuộc thi đồ án.*
 
@@ -38,8 +38,8 @@ Trạng thái và việc còn mở: [`HANDOFF.md`](HANDOFF.md).
 - Hash đầy đủ: `SHA256.json` trong từng thư mục; hash **20 tệp nguồn đã sinh ra binary**:
   `SOURCE_SHA256.json` (RT45).
 - Hai board phải nạp cùng bản: gateway đối chiếu build ID với STM32, lệch là khoá điều khiển.
-- Cách nạp: STM32CubeIDE (**Clean** → **Build** → **Run**) và Arduino IDE (**Upload**) — xem
-  [`Docs/Nap_Bang_IDE.md`](Docs/Nap_Bang_IDE.md). Quay lui: `git checkout <commit>` rồi nạp lại.
+- Cách nạp: STM32CubeIDE (**Clean** → **Build** → **Run**) và Arduino IDE (**Upload**). Quay lui:
+  `git checkout <commit>` rồi nạp lại.
 
 
 ## 3. Cấu trúc repo
@@ -48,22 +48,20 @@ Trạng thái và việc còn mở: [`HANDOFF.md`](HANDOFF.md).
 |---|---|
 | `Xe_Can_Bang/` | Project STM32CubeIDE. Luật điều khiển và giám sát ở `Core/Inc/balance_*.h`, FSM và vòng 200 Hz ở `Core/Src/robot_fsm.c`. |
 | `ESP32_S3_Gateway/` | Sketch Arduino + trang web (`dashboard_html.h`), giao thức UART, phiên điều khiển, log RAM/Flash. |
-| `Simulation/` | Mô hình Scilab, harness native dùng chung header firmware, bộ 36 ca kiểm tra, cấu hình plant. |
-| `tools/` | **39 host test** (39 tệp `test_*.cjs`), script chạy mô phỏng, tải log cứu hộ. Mock gateway cho route test ở `tools/lib/gateway_mock.cjs`. |
+| `Simulation/` | Mô hình Scilab, harness native dùng chung header firmware, bộ 36 ca kiểm tra, cấu hình plant. Harness chạy mô phỏng ở `Simulation/tools/run_governor_sim.cjs`. |
+| `Hardware/` | Schematic, PCB KiCad, thư viện footprint, tài liệu lắp ráp, ảnh xe (`Hardware/images/`). |
 | *(không còn)* | Gói nhị phân đã xoá; firmware nạp bằng IDE, bản cũ nằm trong git history. |
-| `Hardware/` | Schematic, PCB KiCad, thư viện footprint, tài liệu lắp ráp. |
-| `Docs/` | Tài liệu thiết kế + báo cáo các vòng RT22 → RT45 (danh sách ở mục 7). |
+
+> Tài liệu thiết kế (`Docs/`) và bộ 39 host test + công cụ (`tools/`) **chỉ giữ trên máy, không đưa
+> lên repo** — đã thêm vào `.gitignore`.
 
 ## 4. Chạy nhanh
 
 ```powershell
-# Kiểm thử trên máy (cần Node.js; test biên dịch C cần GCC tại C:/msys64/ucrt64/bin)
-Get-ChildItem tools/test_*.cjs | ForEach-Object { node $_.FullName }
-
 # Mô phỏng native: 12 ca tốc độ / 12 ca biên / 12 ca khởi hành 50 cm/s, mỗi ca 20 s
-node tools/run_governor_sim.cjs --stress
-node tools/run_governor_sim.cjs --stress --edge
-node tools/run_governor_sim.cjs --stress --launch --launch50
+node Simulation/tools/run_governor_sim.cjs --stress
+node Simulation/tools/run_governor_sim.cjs --stress --edge
+node Simulation/tools/run_governor_sim.cjs --stress --launch --launch50
 ```
 
 - **STM32:** mở `Xe_Can_Bang/` bằng STM32CubeIDE → Build → Run (ST-LINK), hoặc nạp thẳng `.hex`.
@@ -75,9 +73,9 @@ node tools/run_governor_sim.cjs --stress --launch --launch50
 
 | Hạng mục | Kết quả | Điều kiện |
 |---|---|---|
-| Host test | **39/39 pass** | Node.js 24, GCC (msys2); mỗi test tự biên dịch phần C tương ứng |
+| Host test | **39/39 pass** | Node.js 24, GCC (msys2); mỗi test tự biên dịch phần C tương ứng. Bộ test nằm trong `tools/`, chỉ có trên máy |
 | Mô phỏng native | **36/36 ca đủ 20/20 s** khi chọn mức ≤ 80 (12 stress80 + 12 edge + 12 launch); **35/36** khi chạy MAX 90 | Ca còn lại là pin 11,2 V — đúng vùng bị cấm với mức 90; chạy lại sau RT39, số liệu trùng RT38 |
-| Log xe thật | RT36: 154 s. RT38: 84 s. RT39: **8 log, 1 100 s** (3 lần ngã ở 90, 1 lần cắt motor khi bị giữ) → cơ sở của RT40. RT40 **chưa có log**; RT41 có log 50 s (đường lệnh ổn định, không lần nào >150 ms khi đang có lệnh); RT42 có log 148 s tại nhà (đường lệnh đạt p95 27 ms; 2 lần ngã ở MAX 90 → RT43 sửa); RT43 chưa có log | Pack 11,7 V; xem `Docs/RT36_Sua_4_Loi.md`, `Docs/RT37_Xuat_Phat_Muot.md` |
+| Log xe thật | RT36: 154 s. RT38: 84 s. RT39: **8 log, 1 100 s** (3 lần ngã ở 90, 1 lần cắt motor khi bị giữ) → cơ sở của RT40. RT40 **chưa có log**; RT41 có log 50 s (đường lệnh ổn định, không lần nào >150 ms khi đang có lệnh); RT42 có log 148 s tại nhà (đường lệnh đạt p95 27 ms; 2 lần ngã ở MAX 90 → RT43 sửa); RT43 chưa có log | Pack 11,7 V; xem báo cáo RT36, RT37 (giữ ngoài repo) |
 | Nguồn ↔ binary | 13/13 tệp khớp `SOURCE_SHA256.json` | Hash tính lại tại máy này, 18/11/2026 |
 
 ## 6. Giới hạn đã biết
@@ -95,20 +93,11 @@ node tools/run_governor_sim.cjs --stress --launch --launch50
 ## 7. Tài liệu
 
 - [`HANDOFF.md`](HANDOFF.md) — trạng thái, quy tắc vận hành, việc còn mở.
-- [`Docs/Tong_Quan_Do_An.md`](Docs/Tong_Quan_Do_An.md) — tổng quan đồ án.
-- [`Docs/Tinh_Nang_Xe_Hien_Hanh.md`](Docs/Tinh_Nang_Xe_Hien_Hanh.md) — chức năng đang chạy, kèm số đo.
-- [`Docs/Thuat_Toan_Dieu_Khien.md`](Docs/Thuat_Toan_Dieu_Khien.md) — luật điều khiển và các lớp giám sát.
-- [`Docs/Thong_So_Xe_Hien_Tai.md`](Docs/Thong_So_Xe_Hien_Tai.md) — thông số cơ khí, điện, encoder, đường đặc tính bánh.
-- [`Docs/Bang_Ma_Loi_Tu_Dong_Dung.md`](Docs/Bang_Ma_Loi_Tu_Dong_Dung.md) — mọi trường hợp firmware tự cắt motor.
-- [`Docs/Phan_Cung_Va_Ket_Noi.md`](Docs/Phan_Cung_Va_Ket_Noi.md), [`Huong_Dan_Di_Day_Toan_Bo_He_Thong.md`](Huong_Dan_Di_Day_Toan_Bo_He_Thong.md) — phần cứng và đấu dây.
-- [`Docs/Roadmap_Do_An.md`](Docs/Roadmap_Do_An.md), [`Docs/Phat_Trien_Tiep.md`](Docs/Phat_Trien_Tiep.md) — phương pháp và hướng tiếp.
-- Báo cáo từng vòng: [`RT22`](Docs/RT22_Doi_Xung_Va_Be_Huong.md) · [`RT23`](Docs/RT23_Nut_That_Va_Loi_Toc_Do.md) ·
-  [`RT24`](Docs/RT24_Taper_Nghieng_Quay_Trai.md) · [`RT27`](Docs/RT27_Tro_Ve_Nen_RT21_Chong_Chiu.md) ·
-  [`RT28`](Docs/RT28_Giu_Moc_Vi_Tri_Khi_Bi_Day.md) · [`RT29`](Docs/RT29_Tu_Ngat_4096.md) ·
-  [`RT32`](Docs/RT32_Bo_Toc_Do_50_80_90.md) · [`RT33`](Docs/RT33_On_Dinh_Ket_Noi.md) ·
-  [`RT34`](Docs/RT34_Cua_Muot.md) · [`RT35`](Docs/RT35_Mo_Phong_Khop_Log.md) ·
-  [`RT36`](Docs/RT36_Sua_4_Loi.md) · [`RT37`](Docs/RT37_Xuat_Phat_Muot.md) · [`RT38`](Docs/RT38_Chuyen_Huong_Lien_Tuc.md) · [`RT39`](Docs/RT39_Cua_80_Khong_Khung.md) · [`RT40`](Docs/RT40_Het_Ngap_Ngung.md) · [`RT41`](Docs/RT41_Duong_Truyen.md) · [`RT42`](Docs/RT42_Song_2G4.md)
+- [`Huong_Dan_Di_Day_Toan_Bo_He_Thong.md`](Huong_Dan_Di_Day_Toan_Bo_He_Thong.md) — đấu dây toàn bộ hệ thống.
 - [`Simulation/README.md`](Simulation/README.md), [`Hardware/README.md`](Hardware/README.md) — hướng dẫn riêng từng phần.
+- **Tài liệu thiết kế và báo cáo từng vòng RT22 → RT47 chỉ giữ trên máy, không nằm trong repo**:
+  tổng quan đồ án, luật điều khiển, thông số xe, bảng mã lỗi, cách nạp bằng IDE, roadmap và báo cáo
+  các vòng. Muốn đưa lên thì bỏ `/Docs/` khỏi `.gitignore` rồi `git add Docs`.
 
 **Lịch sử phát triển** (RT7 → RT21, các bản nạp cũ, log thô và phân tích từng vòng) nằm trong **git
 history** của repo, không giữ trong cây làm việc để repo gọn cho báo cáo.

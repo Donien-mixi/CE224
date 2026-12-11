@@ -1,12 +1,12 @@
 > **Trạng thái đồ án · 18/11/2026.** Nền R12 đã được thử cân bằng và dựng từ 60°. Điều khiển web có
 > 8 hướng và log. Workspace đang ở **RT38-CONT / NET38**, đã build, kiểm thử trên máy và push Git.
 > Mô hình tính pin kê thêm 10 mm. PCB một mặt đồng đã qua kiểm tra KiCad với 31 dây cầu.
-> Xem [tổng quan và các việc còn mở](../Docs/Tong_Quan_Do_An.md).
+> Tài liệu tổng quan đồ án và các báo cáo RT được giữ ngoài repo (không đưa lên Git).
 >
 > **Mô phỏng dùng chung header firmware hiện hành**, nên chạy lại là kiểm luôn bản đang nạp. Lần
-> chạy 18/11/2026 (sau RT37, plant fit theo log RT34 — xem [RT35](../Docs/RT35_Mo_Phong_Khop_Log.md)):
+> chạy 18/11/2026 (sau RT37, plant fit theo log RT34 — báo cáo RT35):
 > **36/36 ca** khi mức ≤ 80 và **35/36** ở MAX 90 (ca trượt là pin 11,2 V), tất cả 20/20 s
-> (`node tools/run_governor_sim.cjs --stress`, thêm `--edge`, và `--stress --launch --launch50`).
+> (`node Simulation/tools/run_governor_sim.cjs --stress`, thêm `--edge`, và `--stress --launch --launch50`).
 > Thư mục `results/` chỉ là đầu ra, không đưa lên Git.
 
 # Mô phỏng R12 hiện hành — RT35 khớp log + RT36 trên header mới
@@ -15,15 +15,15 @@ RT35 fit lại đường đặc tính bánh theo log xe 173 s ở pack 11,7 V (`
 RT19 vẫn giữ governor, mốc hướng sau quay (tối đa0,6s rồi đóng băng) và chốt mốc vị trí200ms sau khi
 phanh yên; ba mức hiện hành là50/80/90cm/s. Header dùng chung nên các sửa RT36 (neo mốc theo duty,
 trần ngang theo tốc độ lệnh, trần cua 0,90, phanh nhả 0,85) **cũng nằm trong mô hình**; bộ ca hiện tại
-chưa có bài cua riêng ở MAX — muốn kiểm cua phải dựng thêm kịch bản quay.  Chạy `node tools/run_governor_sim.cjs --stress --launch --launch50` để thử 12ca khởi hành50 với mốc±2/±3/±4°. `--launch` yêu cầu kèm `--stress` (12ca) vì vector mốc có12 phần tử. Có thể đặt `TWIP_CASE_IDS=3,6` để đối chiếu ca cụ thể; bỏ biến khi chạy đủ12ca. `--launch` còn kiểm tra tham chiếu đã thực hiện đúng hướng, không tính xe đứng im không nhận lệnh là đạt.
+chưa có bài cua riêng ở MAX — muốn kiểm cua phải dựng thêm kịch bản quay.  Chạy `node Simulation/tools/run_governor_sim.cjs --stress --launch --launch50` để thử 12ca khởi hành50 với mốc±2/±3/±4°. `--launch` yêu cầu kèm `--stress` (12ca) vì vector mốc có12 phần tử. Có thể đặt `TWIP_CASE_IDS=3,6` để đối chiếu ca cụ thể; bỏ biến khi chạy đủ12ca. `--launch` còn kiểm tra tham chiếu đã thực hiện đúng hướng, không tính xe đứng im không nhận lệnh là đạt.
 
 Nền RT17 dùng cùng điểm vào ở dưới. Model hiện giữ đúng thao tác đang giữ trong REC1 (không tự giả định nhả nút), cập nhật20ms, có phanh chung khi REC1 vào, giới hạn lệnh phục hồi và mốc predictor từ đứng yên. Header được chụp trước biên dịch; thay preset không reset governor mỗi chu kỳ. 
 
-`node tools/run_governor_sim.cjs --stress --disturbance` chạy bộ thử thách1–4N×80ms; có ca không đạt và lệnh trả lỗi khi có ca ngã/cắt bảo vệ. Không xem status=completed của script là mọi tiêu chuẩn đều đạt. Có thể đặt `TWIP_PUSH_SCALE` để khảo sát biên độ khác, nhưng phải công bố hệ số khi trình bày kết quả. `TWIP_HEADER_DIR` cho phép đối chiếu snapshot header, `TWIP_GOVERNOR_HEADER` chỉ thay governor. Mỗi lượt lưu trace `.governor.csv` cho gia tốc/duty/mốc predictor/cờ hạn chế.
+`node Simulation/tools/run_governor_sim.cjs --stress --disturbance` chạy bộ thử thách1–4N×80ms; có ca không đạt và lệnh trả lỗi khi có ca ngã/cắt bảo vệ. Không xem status=completed của script là mọi tiêu chuẩn đều đạt. Có thể đặt `TWIP_PUSH_SCALE` để khảo sát biên độ khác, nhưng phải công bố hệ số khi trình bày kết quả. `TWIP_HEADER_DIR` cho phép đối chiếu snapshot header, `TWIP_GOVERNOR_HEADER` chỉ thay governor. Mỗi lượt lưu trace `.governor.csv` cho gia tốc/duty/mốc predictor/cờ hạn chế.
 
-Điểm vào hiện hành là `robot_can_bang_pid_1.sce` ở gốc repo. Trên máy mới, trước hết chạy `./Simulation/build_native.ps1 -Compiler C:/msys64/ucrt64/bin/gcc.exe` để có thư viện tích phân/tiếp xúc. Sau đó Execute launcher trong Scilab có giao diện: nó biên dịch wrapper từ header STM32 hiện tại, gồm governor và điểm đặt từ tick, chạy 12 ca tốc độ rồi vẽ biểu đồ. Cần Node trên PATH, GCC tại `C:/msys64/ucrt64/bin/gcc.exe` (đường dẫn trong `tools/run_governor_sim.cjs`). Kết quả ở `Simulation/results/runs/`. Launcher kiểm tra đủ thời gian và guard trước khi vẽ; lỗi mô phỏng được báo, không coi là đạt.
+Điểm vào hiện hành là `robot_can_bang_pid_1.sce` ở gốc repo. Trên máy mới, trước hết chạy `./Simulation/build_native.ps1 -Compiler C:/msys64/ucrt64/bin/gcc.exe` để có thư viện tích phân/tiếp xúc. Sau đó Execute launcher trong Scilab có giao diện: nó biên dịch wrapper từ header STM32 hiện tại, gồm governor và điểm đặt từ tick, chạy 12 ca tốc độ rồi vẽ biểu đồ. Cần Node trên PATH, GCC tại `C:/msys64/ucrt64/bin/gcc.exe` (đường dẫn trong `Simulation/tools/run_governor_sim.cjs`). Kết quả ở `Simulation/results/runs/`. Launcher kiểm tra đủ thời gian và guard trước khi vẽ; lỗi mô phỏng được báo, không coi là đạt.
 
-Chạy tự động: `node tools/run_governor_sim.cjs --stress`. Thêm `--edge` để chạy 12 ca đứng yên/lệch mốc góc/trọng tâm/quay hai chiều/bấm–nhả nhanh. Không nạp firmware. Kết quả mới bật `supervisor_count_position` để đồng nhất vị trí giám sát với vị trí encoder trong luật lực R12. Không ghi đè kết quả cũ.
+Chạy tự động: `node Simulation/tools/run_governor_sim.cjs --stress`. Thêm `--edge` để chạy 12 ca đứng yên/lệch mốc góc/trọng tâm/quay hai chiều/bấm–nhả nhanh. Không nạp firmware. Kết quả mới bật `supervisor_count_position` để đồng nhất vị trí giám sát với vị trí encoder trong luật lực R12. Không ghi đè kết quả cũ.
 
 Các số liệu lịch sử của bộ 24/36 ca nằm trong git history (báo cáo RT16 đã gỡ khỏi cây làm việc). 24 ca đủ 20 s không có lỗi bảo vệ chưa chứng minh chạy vô hạn hoặc mọi va chạm. Mô hình vẫn có giả định lực có tải/ma sát; một số ca MAX95 chỉ giữ khoảng80cm/s.
 
@@ -51,6 +51,6 @@ Lịch sử RT5 (RT8 vẫn giữ cơ chế này, nhưng gyro trigger hiện là 
 
 ## Phạm vi dữ liệu và kiểm tra bàn giao
 
-Bộ 12 bài tổng quan dùng snapshot `config/vehicle_baseline.sce`, không cần log riêng của tác giả. `config/load_measurement_20261010.sce` là đường nạp chiến dịch đo cũ, chỉ dùng khi có bộ CSV đo tương ứng dưới `data/processed/`; **dữ liệu đó không có trong Git** (đã chuyển ra ngoài repo khi dọn dẹp 15/11/2026). Tệp duy nhất trong `data/` được giữ là `data/raw/twip_balance_R12_27_replay.csv` vì `tools/test_rt8_replay.cjs` cần. Các CSV `pid_candidates_*` là cấu hình đối chiếu lịch sử, không chọn lại luật PID cho firmware R12.
+Bộ 12 bài tổng quan dùng snapshot `config/vehicle_baseline.sce`, không cần log riêng của tác giả. `config/load_measurement_20261010.sce` là đường nạp chiến dịch đo cũ, chỉ dùng khi có bộ CSV đo tương ứng dưới `data/processed/`; **dữ liệu đó không có trong Git** (đã chuyển ra ngoài repo khi dọn dẹp 15/11/2026). Tệp duy nhất trong `data/` được giữ là `data/raw/twip_balance_R12_27_replay.csv` vì bộ test phát lại cần (bộ test giữ ngoài repo). Các CSV `pid_candidates_*` là cấu hình đối chiếu lịch sử, không chọn lại luật PID cho firmware R12.
 
 Ngày 30/10/2026 đã biên dịch lại các thư viện native với GCC 64 bit. Chưa chạy lại toàn bộ 12 quỹ đạo trong lượt push này; build thành công không chứng minh an toàn trên xe.

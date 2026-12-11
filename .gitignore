@@ -19,6 +19,11 @@ ESP32_S3_Gateway/.ESP32_S3_Gateway.ino.*.tmpdir/
 /log test/
 /output/
 
+# Tài liệu (Docs/) và bộ test + công cụ (tools/) chỉ giữ trên máy, KHÔNG đưa lên repo.
+# Dấu "/" ở đầu để chỉ chặn đúng hai thư mục gốc, không chặn Simulation/tools/.
+/Docs/
+/tools/
+
 # OS generated files
 .DS_Store
 Thumbs.db
