@@ -49,7 +49,7 @@ Trạng thái và việc còn mở: [`HANDOFF.md`](HANDOFF.md).
 | `Xe_Can_Bang/` | Project STM32CubeIDE. Luật điều khiển và giám sát ở `Core/Inc/balance_*.h`, FSM và vòng 200 Hz ở `Core/Src/robot_fsm.c`. |
 | `ESP32_S3_Gateway/` | Sketch Arduino + trang web (`dashboard_html.h`), giao thức UART, phiên điều khiển, log RAM/Flash. |
 | `Simulation/` | Mô hình Scilab, harness native dùng chung header firmware, bộ 36 ca kiểm tra, cấu hình plant. Harness chạy mô phỏng ở `Simulation/tools/run_governor_sim.cjs`. |
-| `Hardware/` | Schematic, PCB KiCad, thư viện footprint, tài liệu lắp ráp, ảnh xe (`Hardware/images/`). |
+| `Hardware/` | Thiết kế KiCad: `TWIP_Mainboard.kicad_sch` (+ `_Trang2`), `.kicad_pcb`, `.kicad_pro`, `TWIP_Modules.kicad_sym`, thư viện footprint `TWIP_Carrier.pretty`. Ảnh xe ở `Hardware/images/`. |
 | *(không còn)* | Gói nhị phân đã xoá; firmware nạp bằng IDE, bản cũ nằm trong git history. |
 
 > Tài liệu thiết kế (`Docs/`) và bộ 39 host test + công cụ (`tools/`) **chỉ giữ trên máy, không đưa
@@ -94,7 +94,7 @@ node Simulation/tools/run_governor_sim.cjs --stress --launch --launch50
 
 - [`HANDOFF.md`](HANDOFF.md) — trạng thái, quy tắc vận hành, việc còn mở.
 - [`Huong_Dan_Di_Day_Toan_Bo_He_Thong.md`](Huong_Dan_Di_Day_Toan_Bo_He_Thong.md) — đấu dây toàn bộ hệ thống.
-- [`Simulation/README.md`](Simulation/README.md), [`Hardware/README.md`](Hardware/README.md) — hướng dẫn riêng từng phần.
+- [`Simulation/README.md`](Simulation/README.md) — hướng dẫn chạy mô phỏng.
 - **Tài liệu thiết kế và báo cáo từng vòng RT22 → RT47 chỉ giữ trên máy, không nằm trong repo**:
   tổng quan đồ án, luật điều khiển, thông số xe, bảng mã lỗi, cách nạp bằng IDE, roadmap và báo cáo
   các vòng. Muốn đưa lên thì bỏ `/Docs/` khỏi `.gitignore` rồi `git add Docs`.

@@ -52,6 +52,6 @@ Lịch sử RT5 (RT8 vẫn giữ cơ chế này, nhưng gyro trigger hiện là 
 
 ## Phạm vi dữ liệu và kiểm tra bàn giao
 
-Bộ 12 bài tổng quan dùng snapshot `config/vehicle_baseline.sce`, không cần log riêng của tác giả. `config/load_measurement_20261010.sce` là đường nạp chiến dịch đo cũ, chỉ dùng khi có bộ CSV đo tương ứng dưới `data/processed/`; **dữ liệu đó không có trong Git** (đã chuyển ra ngoài repo khi dọn dẹp 15/11/2026). Tệp duy nhất trong `data/` được giữ là `data/raw/twip_balance_R12_27_replay.csv` vì bộ test phát lại cần (bộ test giữ ngoài repo). Các CSV `pid_candidates_*` là cấu hình đối chiếu lịch sử, không chọn lại luật PID cho firmware R12.
+Bộ 12 bài tổng quan dùng snapshot `config/vehicle_baseline.sce`, không cần log riêng của tác giả. `config/load_measurement_20261010.sce` là đường nạp chiến dịch đo cũ, chỉ dùng khi có bộ CSV đo tương ứng dưới `data/processed/`; **dữ liệu đó không có trong Git** (đã chuyển ra ngoài repo khi dọn dẹp 15/11/2026). Tệp duy nhất trong `data/` được giữ là `data/raw/twip_balance_R12_27_replay.csv` vì bộ test phát lại cần (bộ test giữ ngoài repo).
 
 Ngày 30/10/2026 đã biên dịch lại các thư viện native với GCC 64 bit. Chưa chạy lại toàn bộ 12 quỹ đạo trong lượt push này; build thành công không chứng minh an toàn trên xe.

@@ -1,0 +1,422 @@
+(kicad_sch(version 20260306)(generator "eeschema")(generator_version "10.0")(uuid dd218a7b-88b6-4921-a935-105a65ce661e)(paper "A4")(title_block(title "TWIP - SO DO KET NOI MODULE HIEN TAI")(date "2026-10-30")(rev "1.3")(company "DA_HTN / Xe hai banh tu can bang")(comment 1 "TRANG 2/2 - NGUON & TU LOC (01, 08-11)"))(lib_symbols (symbol "TWIP_Modules:Battery_Input" (pin_names (offset 1)) (in_bom yes)(on_board yes) (property "Reference" "U" (at 0 12.620000000000001 0) (effects (font (size 1.27 1.27)) )) (property "Value" "PIN LiPo 3S / XT60" (at 0 10.120000000000001 0) (effects (font (size 1.27 1.27)) )) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "Battery_Input_0_1" (rectangle (start -16.51 7.62)(end 16.51 -7.62)(stroke (width 0.254)(type default))(fill (type background))))
+ (symbol "Battery_Input_1_1" (pin power_out line (at 21.590000000000003 2.54 180)(length 5.08)(name "BAT+" (effects (font (size 1.1 1.1)) ))(number "1" (effects (font (size 0.9 0.9)) )))
+(pin power_out line (at 21.590000000000003 -2.54 180)(length 5.08)(name "BAT-" (effects (font (size 1.1 1.1)) ))(number "2" (effects (font (size 0.9 0.9)) )))))
+(symbol "TWIP_Modules:XL4015_Module" (pin_names (offset 1)) (in_bom yes)(on_board yes) (property "Reference" "U" (at 0 12.620000000000001 0) (effects (font (size 1.27 1.27)) )) (property "Value" "XL4015 MODULE / SET 5.0 V" (at 0 10.120000000000001 0) (effects (font (size 1.27 1.27)) )) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "XL4015_Module_0_1" (rectangle (start -25.4 7.62)(end 25.4 -7.62)(stroke (width 0.254)(type default))(fill (type background))))
+ (symbol "XL4015_Module_1_1" (pin power_in line (at -30.479999999999997 2.54 0)(length 5.08)(name "IN+" (effects (font (size 1.1 1.1)) ))(number "IN+" (effects (font (size 0.9 0.9)) )))
+(pin passive line (at -30.479999999999997 -2.54 0)(length 5.08)(name "IN-" (effects (font (size 1.1 1.1)) ))(number "IN-" (effects (font (size 0.9 0.9)) )))
+(pin power_out line (at 30.479999999999997 2.54 180)(length 5.08)(name "OUT+" (effects (font (size 1.1 1.1)) ))(number "OUT+" (effects (font (size 0.9 0.9)) )))
+(pin passive line (at 30.479999999999997 -2.54 180)(length 5.08)(name "OUT-" (effects (font (size 1.1 1.1)) ))(number "OUT-" (effects (font (size 0.9 0.9)) )))))
+(symbol "TWIP_Modules:C_Polarized"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0.254)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "C"
+			(at 0.635 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "C_Polarized"
+			(at 0.635 -2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 0.9652 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Polarized capacitor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "cap capacitor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "CP_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "C_Polarized_0_1"
+			(rectangle
+				(start -2.286 0.508)
+				(end 2.286 1.016)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.778 2.286) (xy -0.762 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 2.794) (xy -1.27 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 2.286 -0.508)
+				(end -2.286 -1.016)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "C_Polarized_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.794)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.794)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "TWIP_Modules:BlackPill_Interface" (pin_names (offset 1)) (in_bom yes)(on_board yes) (property "Reference" "U" (at 0 32.94 0) (effects (font (size 1.27 1.27)) )) (property "Value" "STM32F411 BLACK PILL" (at 0 30.44 0) (effects (font (size 1.27 1.27)) )) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "BlackPill_Interface_0_1" (rectangle (start -30.48 27.94)(end 30.48 -27.94)(stroke (width 0.254)(type default))(fill (type background))))
+ (symbol "BlackPill_Interface_1_1" (pin power_in line (at -35.56 22.86 0)(length 5.08)(name "5V" (effects (font (size 1.1 1.1)) ))(number "5V" (effects (font (size 0.9 0.9)) )))
+(pin passive line (at -35.56 17.78 0)(length 5.08)(name "GND" (effects (font (size 1.1 1.1)) ))(number "GND" (effects (font (size 0.9 0.9)) )))
+(pin power_out line (at -35.56 12.700000000000001 0)(length 5.08)(name "3V3 OUT" (effects (font (size 1.1 1.1)) ))(number "3V3" (effects (font (size 0.9 0.9)) )))
+(pin bidirectional line (at -35.56 7.620000000000001 0)(length 5.08)(name "PB8 / SCL" (effects (font (size 1.1 1.1)) ))(number "PB8" (effects (font (size 0.9 0.9)) )))
+(pin bidirectional line (at -35.56 2.5400000000000027 0)(length 5.08)(name "PB9 / SDA" (effects (font (size 1.1 1.1)) ))(number "PB9" (effects (font (size 0.9 0.9)) )))
+(pin input line (at -35.56 -2.539999999999999 0)(length 5.08)(name "PB2 / INT1" (effects (font (size 1.1 1.1)) ))(number "PB2" (effects (font (size 0.9 0.9)) )))
+(pin input line (at -35.56 -7.620000000000001 0)(length 5.08)(name "PA0 / ENC L A" (effects (font (size 1.1 1.1)) ))(number "PA0" (effects (font (size 0.9 0.9)) )))
+(pin input line (at -35.56 -12.7 0)(length 5.08)(name "PA1 / ENC L B" (effects (font (size 1.1 1.1)) ))(number "PA1" (effects (font (size 0.9 0.9)) )))
+(pin input line (at -35.56 -17.779999999999998 0)(length 5.08)(name "PB4 / ENC R A" (effects (font (size 1.1 1.1)) ))(number "PB4" (effects (font (size 0.9 0.9)) )))
+(pin input line (at -35.56 -22.859999999999996 0)(length 5.08)(name "PB5 / ENC R B" (effects (font (size 1.1 1.1)) ))(number "PB5" (effects (font (size 0.9 0.9)) )))
+(pin output line (at 35.56 22.86 180)(length 5.08)(name "PB6 / UART TX" (effects (font (size 1.1 1.1)) ))(number "PB6" (effects (font (size 0.9 0.9)) )))
+(pin input line (at 35.56 17.78 180)(length 5.08)(name "PB7 / UART RX" (effects (font (size 1.1 1.1)) ))(number "PB7" (effects (font (size 0.9 0.9)) )))
+(pin output line (at 35.56 12.700000000000001 180)(length 5.08)(name "PA8 / AIN1" (effects (font (size 1.1 1.1)) ))(number "PA8" (effects (font (size 0.9 0.9)) )))
+(pin output line (at 35.56 7.620000000000001 180)(length 5.08)(name "PA9 / AIN2" (effects (font (size 1.1 1.1)) ))(number "PA9" (effects (font (size 0.9 0.9)) )))
+(pin output line (at 35.56 2.5400000000000027 180)(length 5.08)(name "PA10 / BIN1" (effects (font (size 1.1 1.1)) ))(number "PA10" (effects (font (size 0.9 0.9)) )))
+(pin output line (at 35.56 -2.539999999999999 180)(length 5.08)(name "PA11 / BIN2" (effects (font (size 1.1 1.1)) ))(number "PA11" (effects (font (size 0.9 0.9)) )))
+(pin output line (at 35.56 -7.620000000000001 180)(length 5.08)(name "PB12 / BUZZER" (effects (font (size 1.1 1.1)) ))(number "PB12" (effects (font (size 0.9 0.9)) )))))
+(symbol "TWIP_Modules:ESP32S3_Interface" (pin_names (offset 1)) (in_bom yes)(on_board yes) (property "Reference" "U" (at 0 12.620000000000001 0) (effects (font (size 1.27 1.27)) )) (property "Value" "ESP32-S3 N16R8 DEV BOARD" (at 0 10.120000000000001 0) (effects (font (size 1.27 1.27)) )) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "ESP32S3_Interface_0_1" (rectangle (start -26.67 7.62)(end 26.67 -7.62)(stroke (width 0.254)(type default))(fill (type background))))
+ (symbol "ESP32S3_Interface_1_1" (pin power_in line (at -31.75 2.54 0)(length 5.08)(name "5V / VIN" (effects (font (size 1.1 1.1)) ))(number "5V" (effects (font (size 0.9 0.9)) )))
+(pin passive line (at -31.75 -2.54 0)(length 5.08)(name "GND" (effects (font (size 1.1 1.1)) ))(number "GND" (effects (font (size 0.9 0.9)) )))
+(pin input line (at 31.75 2.54 180)(length 5.08)(name "GPIO18 / RX" (effects (font (size 1.1 1.1)) ))(number "18" (effects (font (size 0.9 0.9)) )))
+(pin output line (at 31.75 -2.54 180)(length 5.08)(name "GPIO17 / TX" (effects (font (size 1.1 1.1)) ))(number "17" (effects (font (size 0.9 0.9)) )))))
+(symbol "TWIP_Modules:Dual_A4950_Module" (pin_names (offset 1)) (in_bom yes)(on_board yes) (property "Reference" "U" (at 0 25.32 0) (effects (font (size 1.27 1.27)) )) (property "Value" "DUAL A4950 / 2 KENH" (at 0 22.82 0) (effects (font (size 1.27 1.27)) )) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "Dual_A4950_Module_0_1" (rectangle (start -26.67 20.32)(end 26.67 -20.32)(stroke (width 0.254)(type default))(fill (type background))))
+ (symbol "Dual_A4950_Module_1_1" (pin power_in line (at -31.75 15.24 0)(length 5.08)(name "VM" (effects (font (size 1.1 1.1)) ))(number "VM" (effects (font (size 0.9 0.9)) )))
+(pin passive line (at -31.75 10.16 0)(length 5.08)(name "GND / HANG 1" (effects (font (size 1.1 1.1)) ))(number "GND1" (effects (font (size 0.9 0.9)) )))
+(pin power_in line (at -31.75 5.08 0)(length 5.08)(name "VCC" (effects (font (size 1.1 1.1)) ))(number "VCC" (effects (font (size 0.9 0.9)) )))
+(pin input line (at -31.75 0 0)(length 5.08)(name "AIN1" (effects (font (size 1.1 1.1)) ))(number "AIN1" (effects (font (size 0.9 0.9)) )))
+(pin input line (at -31.75 -5.079999999999998 0)(length 5.08)(name "AIN2" (effects (font (size 1.1 1.1)) ))(number "AIN2" (effects (font (size 0.9 0.9)) )))
+(pin input line (at -31.75 -10.16 0)(length 5.08)(name "BIN1" (effects (font (size 1.1 1.1)) ))(number "BIN1" (effects (font (size 0.9 0.9)) )))
+(pin input line (at -31.75 -15.240000000000002 0)(length 5.08)(name "BIN2" (effects (font (size 1.1 1.1)) ))(number "BIN2" (effects (font (size 0.9 0.9)) )))
+(pin output line (at 31.75 15.24 180)(length 5.08)(name "AOUT1" (effects (font (size 1.1 1.1)) ))(number "AOUT1" (effects (font (size 0.9 0.9)) )))
+(pin output line (at 31.75 10.16 180)(length 5.08)(name "AOUT2" (effects (font (size 1.1 1.1)) ))(number "AOUT2" (effects (font (size 0.9 0.9)) )))
+(pin output line (at 31.75 5.08 180)(length 5.08)(name "BOUT1" (effects (font (size 1.1 1.1)) ))(number "BOUT1" (effects (font (size 0.9 0.9)) )))
+(pin output line (at 31.75 0 180)(length 5.08)(name "BOUT2" (effects (font (size 1.1 1.1)) ))(number "BOUT2" (effects (font (size 0.9 0.9)) )))
+(pin passive line (at 31.75 -5.079999999999998 180)(length 5.08)(name "GND / HANG 2" (effects (font (size 1.1 1.1)) ))(number "GND2" (effects (font (size 0.9 0.9)) )))))
+(symbol "TWIP_Modules:GY_BMI160_Module" (pin_names (offset 1)) (in_bom yes)(on_board yes) (property "Reference" "U" (at 0 20.240000000000002 0) (effects (font (size 1.27 1.27)) )) (property "Value" "GY-BMI160 MODULE" (at 0 17.740000000000002 0) (effects (font (size 1.27 1.27)) )) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "GY_BMI160_Module_0_1" (rectangle (start -19.05 15.24)(end 19.05 -15.24)(stroke (width 0.254)(type default))(fill (type background))))
+ (symbol "GY_BMI160_Module_1_1" (pin power_in line (at -24.130000000000003 10.16 0)(length 5.08)(name "3V3" (effects (font (size 1.1 1.1)) ))(number "3V3" (effects (font (size 0.9 0.9)) )))
+(pin passive line (at -24.130000000000003 5.08 0)(length 5.08)(name "GND" (effects (font (size 1.1 1.1)) ))(number "GND" (effects (font (size 0.9 0.9)) )))
+(pin input line (at -24.130000000000003 0 0)(length 5.08)(name "CS" (effects (font (size 1.1 1.1)) ))(number "CS" (effects (font (size 0.9 0.9)) )))
+(pin input line (at -24.130000000000003 -5.08 0)(length 5.08)(name "SA0 / SDO" (effects (font (size 1.1 1.1)) ))(number "SA0" (effects (font (size 0.9 0.9)) )))
+(pin passive line (at -24.130000000000003 -10.159999999999998 0)(length 5.08)(name "VIN / NC" (effects (font (size 1.1 1.1)) ))(number "VIN" (effects (font (size 0.9 0.9)) )))
+(pin input line (at 24.130000000000003 10.16 180)(length 5.08)(name "SCL" (effects (font (size 1.1 1.1)) ))(number "SCL" (effects (font (size 0.9 0.9)) )))
+(pin bidirectional line (at 24.130000000000003 5.08 180)(length 5.08)(name "SDA" (effects (font (size 1.1 1.1)) ))(number "SDA" (effects (font (size 0.9 0.9)) )))
+(pin output line (at 24.130000000000003 0 180)(length 5.08)(name "INT1" (effects (font (size 1.1 1.1)) ))(number "INT1" (effects (font (size 0.9 0.9)) )))
+(pin output line (at 24.130000000000003 -5.08 180)(length 5.08)(name "INT2 / NC" (effects (font (size 1.1 1.1)) ))(number "INT2" (effects (font (size 0.9 0.9)) )))))
+(symbol "TWIP_Modules:Motor_Left_6P" (pin_names (offset 1)) (in_bom yes)(on_board yes) (property "Reference" "U" (at 0 22.78 0) (effects (font (size 1.27 1.27)) )) (property "Value" "BANH TRAI / GA25" (at 0 20.28 0) (effects (font (size 1.27 1.27)) )) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "Motor_Left_6P_0_1" (rectangle (start -22.86 17.78)(end 22.86 -17.78)(stroke (width 0.254)(type default))(fill (type background))))
+ (symbol "Motor_Left_6P_1_1" (pin passive line (at 27.939999999999998 12.700000000000001 180)(length 5.08)(name "DO / M1" (effects (font (size 1.1 1.1)) ))(number "1" (effects (font (size 0.9 0.9)) )))
+(pin passive line (at 27.939999999999998 7.620000000000001 180)(length 5.08)(name "DEN / HALL GND" (effects (font (size 1.1 1.1)) ))(number "2" (effects (font (size 0.9 0.9)) )))
+(pin passive line (at 27.939999999999998 2.540000000000001 180)(length 5.08)(name "VANG / A" (effects (font (size 1.1 1.1)) ))(number "3" (effects (font (size 0.9 0.9)) )))
+(pin passive line (at 27.939999999999998 -2.539999999999999 180)(length 5.08)(name "XANH LA / B" (effects (font (size 1.1 1.1)) ))(number "4" (effects (font (size 0.9 0.9)) )))
+(pin passive line (at 27.939999999999998 -7.619999999999997 180)(length 5.08)(name "XANH DUONG / VCC" (effects (font (size 1.1 1.1)) ))(number "5" (effects (font (size 0.9 0.9)) )))
+(pin passive line (at 27.939999999999998 -12.7 180)(length 5.08)(name "TRANG / M2" (effects (font (size 1.1 1.1)) ))(number "6" (effects (font (size 0.9 0.9)) )))))
+(symbol "TWIP_Modules:Motor_Right_6P" (pin_names (offset 1)) (in_bom yes)(on_board yes) (property "Reference" "U" (at 0 22.78 0) (effects (font (size 1.27 1.27)) )) (property "Value" "BANH PHAI / GA25" (at 0 20.28 0) (effects (font (size 1.27 1.27)) )) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "Motor_Right_6P_0_1" (rectangle (start -22.86 17.78)(end 22.86 -17.78)(stroke (width 0.254)(type default))(fill (type background))))
+ (symbol "Motor_Right_6P_1_1" (pin passive line (at 27.939999999999998 12.700000000000001 180)(length 5.08)(name "DO / M1" (effects (font (size 1.1 1.1)) ))(number "1" (effects (font (size 0.9 0.9)) )))
+(pin passive line (at 27.939999999999998 7.620000000000001 180)(length 5.08)(name "DEN / HALL GND" (effects (font (size 1.1 1.1)) ))(number "2" (effects (font (size 0.9 0.9)) )))
+(pin passive line (at 27.939999999999998 2.540000000000001 180)(length 5.08)(name "VANG / A" (effects (font (size 1.1 1.1)) ))(number "3" (effects (font (size 0.9 0.9)) )))
+(pin passive line (at 27.939999999999998 -2.539999999999999 180)(length 5.08)(name "XANH LA / B" (effects (font (size 1.1 1.1)) ))(number "4" (effects (font (size 0.9 0.9)) )))
+(pin passive line (at 27.939999999999998 -7.619999999999997 180)(length 5.08)(name "XANH DUONG / VCC" (effects (font (size 1.1 1.1)) ))(number "5" (effects (font (size 0.9 0.9)) )))
+(pin passive line (at 27.939999999999998 -12.7 180)(length 5.08)(name "TRANG / M2" (effects (font (size 1.1 1.1)) ))(number "6" (effects (font (size 0.9 0.9)) )))))
+(symbol "TWIP_Modules:Buzzer_2Pin" (pin_names (offset 1)) (in_bom yes)(on_board yes) (property "Reference" "U" (at 0 12.620000000000001 0) (effects (font (size 1.27 1.27)) )) (property "Value" "COI HAI CHAN" (at 0 10.120000000000001 0) (effects (font (size 1.27 1.27)) )) (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "Buzzer_2Pin_0_1" (rectangle (start -15.24 7.62)(end 15.24 -7.62)(stroke (width 0.254)(type default))(fill (type background))))
+ (symbol "Buzzer_2Pin_1_1" (pin passive line (at 20.32 2.54 180)(length 5.08)(name "+" (effects (font (size 1.1 1.1)) ))(number "1" (effects (font (size 0.9 0.9)) )))
+(pin passive line (at 20.32 -2.54 180)(length 5.08)(name "-" (effects (font (size 1.1 1.1)) ))(number "2" (effects (font (size 0.9 0.9)) )))))
+(symbol "TWIP_Modules:C"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0.254)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "C"
+			(at 0.635 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "C"
+			(at 0.635 -2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 0.9652 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "cap capacitor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "C_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "C_0_1"
+			(polyline
+				(pts
+					(xy -2.032 0.762) (xy 2.032 0.762)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.032 -0.762) (xy 2.032 -0.762)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "C_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.794)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.794)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	))(text "01  NGUON PIN 3S / BUCK 5 V" (at 18.05 14.9795 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid 5bfbfcae-d730-44f6-a19b-c7fca726f622))(polyline (pts (xy 16.05 17.9795)(xy 249.392 17.9795)) (stroke (width 0.254)(type default)) (uuid 0944b55d-45c5-4d50-9f0d-c6a9dfd86014))(polyline (pts (xy 16.05 17.9795)(xy 16.05 48.72)) (stroke (width 0.254)(type default)) (uuid 0b06db1f-225f-4baf-bc3d-ac526e607c3c))(polyline (pts (xy 249.392 17.9795)(xy 249.392 48.72)) (stroke (width 0.254)(type default)) (uuid 28295b82-e1a7-4de2-b7a0-65bd903317c2))(polyline (pts (xy 16.05 48.72)(xy 249.392 48.72)) (stroke (width 0.254)(type default)) (uuid e4276482-06a4-4656-bb60-e516b8863c0d))(symbol (lib_id "TWIP_Modules:Battery_Input") (at 35.56 34.29 0)(unit 1)(in_bom yes)(on_board yes)(dnp no)(uuid 1ab2a1fd-552a-4819-815e-a6351d2f6bde)
+ (property "Reference" "J1" (at 35.56 21.67 0) (effects (font (size 1.27 1.27)) ))
+ (property "Value" "PIN LiPo 3S / XT60" (at 35.56 24.17 0) (effects (font (size 1.27 1.27)) ))
+ (property "Footprint" "TWIP_Carrier:Battery_Terminal_2P_5.08" (at 35.56 34.29 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (pin "1"(uuid 103d4263-eb42-48e3-ace5-3c4ae0723725))(pin "2"(uuid 580b66b8-4acf-4b01-b5c5-c4f685834c1b))
+ (instances(project "TWIP_Mainboard" (path "/dd218a7b-88b6-4921-a935-105a65ce661e" (reference "J1")(unit 1)))))(wire (pts(xy 57.15 31.75)(xy 64.77 31.75))(stroke(width 0)(type default))(uuid 2c48e9eb-b5a4-46eb-b2b1-593d0acad3f7))(label "VBAT_3S" (at 64.77 31.75 180) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid 91e94562-bf6f-4b35-a38a-26d98d59480f))(wire (pts(xy 57.15 36.83)(xy 64.77 36.83))(stroke(width 0)(type default))(uuid 234097e1-c502-47d3-a551-ac9d73d6abbe))(label "GND" (at 64.77 36.83 180) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid f319ecad-28a2-4409-85a8-6c706095f6f3))(symbol (lib_id "TWIP_Modules:XL4015_Module") (at 129.54 36.83 0)(unit 1)(in_bom yes)(on_board yes)(dnp no)(uuid 7b225169-964f-44a5-a956-d57de9097df8)
+ (property "Reference" "U1" (at 129.54 24.21 0) (effects (font (size 1.27 1.27)) ))
+ (property "Value" "XL4015 MODULE / SET 5.0 V" (at 129.54 26.71 0) (effects (font (size 1.27 1.27)) ))
+ (property "Footprint" "TWIP_Carrier:XL4015_Measured_50x20_Edge2" (at 129.54 36.83 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (pin "IN+"(uuid 2f8c8e3d-bc9d-4b61-b5c1-dc0eb71cfc7b))(pin "IN-"(uuid 6c9913cb-a139-4664-8699-f7d5ced6b964))(pin "OUT+"(uuid 10a30dc0-e0e8-495c-b055-fc3aae3770bf))(pin "OUT-"(uuid 515cb066-58a9-4183-aea4-b5eb46106d8c))
+ (instances(project "TWIP_Mainboard" (path "/dd218a7b-88b6-4921-a935-105a65ce661e" (reference "U1")(unit 1)))))(wire (pts(xy 99.06 34.29)(xy 91.44 34.29))(stroke(width 0)(type default))(uuid 3f183fc4-6374-4d00-b175-7e16d9e848ad))(label "VBAT_3S" (at 91.44 34.29 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid 38fc08e8-734e-4abc-b415-83e3e9f32dc8))(wire (pts(xy 99.06 39.37)(xy 91.44 39.37))(stroke(width 0)(type default))(uuid 9739acb5-7062-4d88-a862-7a32f11cbb9d))(label "GND" (at 91.44 39.37 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid 8d708a47-2099-4f7e-a0c6-7ea4559e1ba8))(wire (pts(xy 160.02 34.29)(xy 167.64 34.29))(stroke(width 0)(type default))(uuid 224bbc23-7d58-499f-8897-44652d61527c))(label "+5V" (at 167.64 34.29 180) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid 0259f447-6a3b-41c4-9a69-eb338da787f8))(wire (pts(xy 160.02 39.37)(xy 167.64 39.37))(stroke(width 0)(type default))(uuid 94e40b90-5fff-470f-b9ba-17f4c681f13e))(label "GND" (at 167.64 39.37 180) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid 9f9e5528-d6aa-477f-8e6d-fbb15245c7f0))(symbol (lib_id "TWIP_Modules:C_Polarized") (at 231.14 36.83 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 8700c539-34db-4106-ba87-ae255269dc96)(property "Reference" "C1" (at 234.95 34.29 0) (effects (font (size 1.2 1.2)) (justify left)))(property "Value" "1000uF / 16V" (at 234.95 39.37 0) (effects (font (size 1.05 1.05)) (justify left)))(property "Footprint" "TWIP_Carrier:CP_Radial_D8.0mm_P5.00mm" (at 231.14 36.83 0) (effects (font (size 1.27 1.27)) (hide yes)))(pin "1" (uuid 6c8e2594-f44c-4f25-b32f-4898481cf69e))(pin "2" (uuid 5e958f5b-d01b-4940-b9fd-7f73ec10024d))(instances (project "TWIP_Mainboard" (path "/dd218a7b-88b6-4921-a935-105a65ce661e" (reference "C1") (unit 1))))(property "Datasheet" "https://www.thegioiic.com/tu-hoa-1000uf-16v-8x16mm-xuyen-lo" (at -6.35 -12.7 0) (effects (font (size 1 1)) (hide yes)))(property "Manufacturer" "JWCO" (at -6.35 -12.7 0) (effects (font (size 1 1)) (hide yes)))(property "MPN" "Shop radial D8x16 P5" (at -6.35 -12.7 0) (effects (font (size 1 1)) (hide yes))))(wire (pts (xy 231.14 33.02)(xy 231.14 27.94))(stroke(width 0)(type default))(uuid c7648c09-d460-4d2d-b32a-6d3f0ea9b9ea))(label "+5V" (at 231.14 27.94 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid 3ea851d5-826e-403c-b33e-d4bcf70f2460))(wire (pts (xy 231.14 40.64)(xy 231.14 45.72))(stroke(width 0)(type default))(uuid 5edcb5fe-ad76-4815-87b1-80bef5c6d4b6))(label "GND" (at 231.14 45.72 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid b5b09950-8c9f-4f0d-8f9b-faa7e69b2092))(text "08  TU LOC VM / A4950" (at 18.304 54.6848 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid 371b68c5-1b40-4d72-97de-e5a090d3af77))(polyline (pts (xy 16.304 57.6848)(xy 121.392 57.6848)) (stroke (width 0.254)(type default)) (uuid 4af6e08d-d614-4f67-92b8-0adaf285392a))(polyline (pts (xy 16.304 57.6848)(xy 16.304 83.01)) (stroke (width 0.254)(type default)) (uuid e2b70f52-2452-4415-8247-70e1db9bca36))(polyline (pts (xy 121.392 57.6848)(xy 121.392 83.01)) (stroke (width 0.254)(type default)) (uuid d00b7441-e3c6-4f8a-9aff-f9ae58136f61))(polyline (pts (xy 16.304 83.01)(xy 121.392 83.01)) (stroke (width 0.254)(type default)) (uuid 803a40f8-aa0b-4568-ac39-ff6a9ed69185))(symbol (lib_id "TWIP_Modules:C_Polarized") (at 21.59 71.12 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 71f5e463-7c03-49e5-8daf-8af3f2c3e402)(property "Reference" "C2" (at 25.4 68.58 0) (effects (font (size 1.2 1.2)) (justify left)))(property "Value" "470uF / 35V" (at 25.4 73.66 0) (effects (font (size 1.05 1.05)) (justify left)))(property "Footprint" "TWIP_Carrier:Radial_D10_P5_SELECT_PART" (at 21.59 71.12 0) (effects (font (size 1.27 1.27)) (hide yes)))(pin "1" (uuid aea95b2d-e9d2-43e7-a713-eb1c13a87000))(pin "2" (uuid 12e6b2fc-ef3a-4945-bc1e-74d02b0dd8e9))(instances (project "TWIP_Mainboard" (path "/dd218a7b-88b6-4921-a935-105a65ce661e" (reference "C2") (unit 1)))))(wire (pts (xy 21.59 67.31)(xy 21.59 62.23))(stroke(width 0)(type default))(uuid be1dfc12-9a86-4995-8853-f0fc04d88e60))(label "VBAT_3S" (at 21.59 62.23 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid 0f29f3b6-5516-48dd-8061-a26fa74574e6))(wire (pts (xy 21.59 74.93)(xy 21.59 80.01))(stroke(width 0)(type default))(uuid d81dacb6-0a71-4c1f-ba95-4362b1589b5d))(label "GND" (at 21.59 80.01 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid c38dabf8-c814-4536-a0b3-7a2cabad0020))(symbol (lib_id "TWIP_Modules:C") (at 104.14 71.12 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid bd079087-1f9a-45d1-aa55-3918452e5221)(property "Reference" "C3" (at 107.95 68.58 0) (effects (font (size 1.2 1.2)) (justify left)))(property "Value" "220nF / 50V" (at 107.95 73.66 0) (effects (font (size 1.05 1.05)) (justify left)))(property "Footprint" "TWIP_Carrier:C_Radial_MLCC_L6_W3.5_P5_THT" (at 104.14 71.12 0) (effects (font (size 1.27 1.27)) (hide yes)))(pin "1" (uuid b8165348-bed8-47b2-ae16-98f3f60110b1))(pin "2" (uuid 317f7404-de30-4b01-bd1d-2a2fb290289c))(instances (project "TWIP_Mainboard" (path "/dd218a7b-88b6-4921-a935-105a65ce661e" (reference "C3") (unit 1)))))(wire (pts (xy 104.14 67.31)(xy 104.14 62.23))(stroke(width 0)(type default))(uuid df51fe5a-ec2d-448a-a483-4566d8f10de3))(label "VBAT_3S" (at 104.14 62.23 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid ebf423da-5b7c-4126-bc8c-18652041cd87))(wire (pts (xy 104.14 74.93)(xy 104.14 80.01))(stroke(width 0)(type default))(uuid c4d6253a-505c-4962-8b18-93edc3c72a6f))(label "GND" (at 104.14 80.01 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid 60b3e014-e278-40dd-a24e-2f604d16bf8a))(text "09  TU LOC 5V / ESP32" (at 128.794 54.6848 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid b05d310a-7b6f-469d-8811-3306a306b6c2))(polyline (pts (xy 126.794 57.6848)(xy 231.882 57.6848)) (stroke (width 0.254)(type default)) (uuid 636f61fe-f417-4197-b193-654abad488f5))(polyline (pts (xy 126.794 57.6848)(xy 126.794 83.01)) (stroke (width 0.254)(type default)) (uuid 786a8623-e084-4b12-bfbf-dcb203e4c80f))(polyline (pts (xy 231.882 57.6848)(xy 231.882 83.01)) (stroke (width 0.254)(type default)) (uuid 2d54a52b-31a3-4e43-a223-485540595163))(polyline (pts (xy 126.794 83.01)(xy 231.882 83.01)) (stroke (width 0.254)(type default)) (uuid ec2bd28f-c297-40b2-92bf-e6956ce65413))(symbol (lib_id "TWIP_Modules:C_Polarized") (at 132.08 71.12 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid db6d4be9-c140-4cee-83c4-169b2f77f3bf)(property "Reference" "C4" (at 135.89 68.58 0) (effects (font (size 1.2 1.2)) (justify left)))(property "Value" "10uF / 16V" (at 135.89 73.66 0) (effects (font (size 1.05 1.05)) (justify left)))(property "Footprint" "TWIP_Carrier:CP_Radial_D4.0mm_P2.00mm" (at 132.08 71.12 0) (effects (font (size 1.27 1.27)) (hide yes)))(pin "1" (uuid ad10d3c7-8a5b-4ca2-83aa-91ea5f94b645))(pin "2" (uuid d0c8a270-8f11-43c2-be4b-992a3388ee4b))(instances (project "TWIP_Mainboard" (path "/dd218a7b-88b6-4921-a935-105a65ce661e" (reference "C4") (unit 1))))(property "Datasheet" "https://www.thegioiic.com/tu-hoa-10uf-16v-4x7mm-xuyen-lo" (at -309.88 -54.61 0) (effects (font (size 1 1)) (hide yes)))(property "Manufacturer" "OEM" (at -309.88 -54.61 0) (effects (font (size 1 1)) (hide yes)))(property "MPN" "IC4469 (shop SKU)" (at -309.88 -54.61 0) (effects (font (size 1 1)) (hide yes))))(wire (pts (xy 132.08 67.31)(xy 132.08 62.23))(stroke(width 0)(type default))(uuid 204ee51d-6a1d-4985-b300-3ebb85365d95))(label "+5V" (at 132.08 62.23 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid 2ca34806-b411-4d41-8fb4-ece5d5800afa))(wire (pts (xy 132.08 74.93)(xy 132.08 80.01))(stroke(width 0)(type default))(uuid d5bb0206-78ee-4612-8500-88e5447b6be0))(label "GND" (at 132.08 80.01 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid aa3eaa0d-85eb-4de8-a85f-15391ed7e8c2))(symbol (lib_id "TWIP_Modules:C") (at 214.63 71.12 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 5e48f562-ba46-4a63-a1b6-4756b85455d1)(property "Reference" "C5" (at 218.44 68.58 0) (effects (font (size 1.2 1.2)) (justify left)))(property "Value" "100nF / 50V" (at 218.44 73.66 0) (effects (font (size 1.05 1.05)) (justify left)))(property "Footprint" "TWIP_Carrier:C_Radial_MLCC_L6_W3.5_P5_THT" (at 214.63 71.12 0) (effects (font (size 1.27 1.27)) (hide yes)))(pin "1" (uuid 4e9934ae-fb17-4afd-a87e-37f962ffade6))(pin "2" (uuid 89e9ca20-6bcb-4f90-8250-764d05f2ec82))(instances (project "TWIP_Mainboard" (path "/dd218a7b-88b6-4921-a935-105a65ce661e" (reference "C5") (unit 1)))))(wire (pts (xy 214.63 67.31)(xy 214.63 62.23))(stroke(width 0)(type default))(uuid 7a4ab34c-d4ee-43fd-9dad-d2ee9dac5b4e))(label "+5V" (at 214.63 62.23 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid aa676c52-47eb-486c-9163-7f12f5528658))(wire (pts (xy 214.63 74.93)(xy 214.63 80.01))(stroke(width 0)(type default))(uuid e450eb8a-0c72-4a8c-9395-0eb96116a91d))(label "GND" (at 214.63 80.01 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid cfec39fd-1d18-42ce-9716-d426f4b1ea60))(text "10  TU LOC 5V / STM32" (at 18.304 88.9748 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid 595edc06-f76a-48e9-a694-fb782c437c02))(polyline (pts (xy 16.304 91.9748)(xy 121.392 91.9748)) (stroke (width 0.254)(type default)) (uuid 6bae48a0-a4e6-4ed9-b0d0-13934ef1d889))(polyline (pts (xy 16.304 91.9748)(xy 16.304 117.3)) (stroke (width 0.254)(type default)) (uuid 97fa005a-9460-496d-901d-6e4438395589))(polyline (pts (xy 121.392 91.9748)(xy 121.392 117.3)) (stroke (width 0.254)(type default)) (uuid 4d2b80f7-6f0c-40e1-bd19-7efd0137fc8c))(polyline (pts (xy 16.304 117.3)(xy 121.392 117.3)) (stroke (width 0.254)(type default)) (uuid 183de217-21c8-43a8-a0a2-9fb304e989fd))(symbol (lib_id "TWIP_Modules:C_Polarized") (at 21.59 105.41 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 2257f334-32c7-4808-9c7b-7788995c587d)(property "Reference" "C6" (at 25.4 102.87 0) (effects (font (size 1.2 1.2)) (justify left)))(property "Value" "10uF / 16V" (at 25.4 107.95 0) (effects (font (size 1.05 1.05)) (justify left)))(property "Footprint" "TWIP_Carrier:CP_Radial_D4.0mm_P2.00mm" (at 21.59 105.41 0) (effects (font (size 1.27 1.27)) (hide yes)))(pin "1" (uuid c7228286-87c6-41cf-b0d6-fa6104ec7779))(pin "2" (uuid ea33fd7e-952e-4ccb-8a45-e8a7d1430946))(instances (project "TWIP_Mainboard" (path "/dd218a7b-88b6-4921-a935-105a65ce661e" (reference "C6") (unit 1))))(property "Datasheet" "https://www.thegioiic.com/tu-hoa-10uf-16v-4x7mm-xuyen-lo" (at -420.37 -96.52 0) (effects (font (size 1 1)) (hide yes)))(property "Manufacturer" "OEM" (at -420.37 -96.52 0) (effects (font (size 1 1)) (hide yes)))(property "MPN" "IC4469 (shop SKU)" (at -420.37 -96.52 0) (effects (font (size 1 1)) (hide yes))))(wire (pts (xy 21.59 101.6)(xy 21.59 96.52))(stroke(width 0)(type default))(uuid fffffa3c-b970-4100-91a8-a7ba74714dff))(label "+5V" (at 21.59 96.52 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid d2c77a03-4193-450a-84c1-c5f806ceb392))(wire (pts (xy 21.59 109.22)(xy 21.59 114.3))(stroke(width 0)(type default))(uuid 0492abda-7c24-4e4a-94fd-3360f42bf0bc))(label "GND" (at 21.59 114.3 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid aab8b46e-a383-4764-8b2f-eed05c7570d5))(symbol (lib_id "TWIP_Modules:C") (at 104.14 105.41 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid b0862d69-452a-4d6e-9674-2159be73d134)(property "Reference" "C7" (at 107.95 102.87 0) (effects (font (size 1.2 1.2)) (justify left)))(property "Value" "100nF / 50V" (at 107.95 107.95 0) (effects (font (size 1.05 1.05)) (justify left)))(property "Footprint" "TWIP_Carrier:C_Radial_MLCC_L6_W3.5_P5_THT" (at 104.14 105.41 0) (effects (font (size 1.27 1.27)) (hide yes)))(pin "1" (uuid 5d2f4106-9b5d-4d30-94e1-eff7c38e8efc))(pin "2" (uuid fd4a056e-f587-46c2-929a-e08b64d25e63))(instances (project "TWIP_Mainboard" (path "/dd218a7b-88b6-4921-a935-105a65ce661e" (reference "C7") (unit 1)))))(wire (pts (xy 104.14 101.6)(xy 104.14 96.52))(stroke(width 0)(type default))(uuid 1809e337-ab04-43fa-87ca-42d287cebbdf))(label "+5V" (at 104.14 96.52 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid 98bed207-0e36-4d41-bd7c-b1bda339241b))(wire (pts (xy 104.14 109.22)(xy 104.14 114.3))(stroke(width 0)(type default))(uuid ef991f5b-83a0-4661-a171-a48abdbfee4a))(label "GND" (at 104.14 114.3 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid 74a8e285-f1c9-4d3a-b99f-06537c6c602e))(text "11  TU LOC 3V3 / BMI160" (at 128.54 88.9748 0) (effects (font (size 1.8 1.8)) (justify left)) (uuid e45f512f-2f9c-42f9-b9b0-4f9eca68cc17))(polyline (pts (xy 126.54 91.9748)(xy 229.342 91.9748)) (stroke (width 0.254)(type default)) (uuid 1f03b2e5-9119-450f-9d89-d27da462e063))(polyline (pts (xy 126.54 91.9748)(xy 126.54 117.3)) (stroke (width 0.254)(type default)) (uuid 008e9db4-5003-4ad9-a9cf-aaa734774ebb))(polyline (pts (xy 229.342 91.9748)(xy 229.342 117.3)) (stroke (width 0.254)(type default)) (uuid 47c6f676-90b7-4f11-b890-5611b2edb921))(polyline (pts (xy 126.54 117.3)(xy 229.342 117.3)) (stroke (width 0.254)(type default)) (uuid 4fec17b7-4a1a-4975-8c95-9b6c1e6b81dd))(symbol (lib_id "TWIP_Modules:C") (at 129.54 105.41 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 23985fa6-65ca-4c06-9220-49b417ba24e9)(property "Reference" "C8" (at 133.35 102.87 0) (effects (font (size 1.2 1.2)) (justify left)))(property "Value" "1uF / 50V" (at 133.35 107.95 0) (effects (font (size 1.05 1.05)) (justify left)))(property "Footprint" "TWIP_Carrier:C_Radial_MLCC_L6_W3.5_P5_THT" (at 129.54 105.41 0) (effects (font (size 1.27 1.27)) (hide yes)))(pin "1" (uuid 84b4bb8b-9cf6-413a-bfdb-998f659d8342))(pin "2" (uuid 370fbf1b-5aee-4266-a6a7-7a9d3b6c155c))(instances (project "TWIP_Mainboard" (path "/dd218a7b-88b6-4921-a935-105a65ce661e" (reference "C8") (unit 1)))))(wire (pts (xy 129.54 101.6)(xy 129.54 96.52))(stroke(width 0)(type default))(uuid 5d960fd8-89c5-4d09-811f-d6fbb1078ade))(label "+3V3" (at 129.54 96.52 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid 613ab7e1-cd5a-40a4-a9c9-e55c31c27bac))(wire (pts (xy 129.54 109.22)(xy 129.54 114.3))(stroke(width 0)(type default))(uuid 515a26fd-0610-4659-8bac-dcd858112cfb))(label "GND" (at 129.54 114.3 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid 0be84f73-3a9b-435c-b0a1-d1d8905adcbc))(symbol (lib_id "TWIP_Modules:C") (at 212.09 105.41 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid 5280f91c-968c-4ea1-8612-cfb4fdc80530)(property "Reference" "C9" (at 215.9 102.87 0) (effects (font (size 1.2 1.2)) (justify left)))(property "Value" "100nF / 50V" (at 215.9 107.95 0) (effects (font (size 1.05 1.05)) (justify left)))(property "Footprint" "TWIP_Carrier:C_Radial_MLCC_L6_W3.5_P5_THT" (at 212.09 105.41 0) (effects (font (size 1.27 1.27)) (hide yes)))(pin "1" (uuid 2b7b581f-9efd-4aa4-b8d9-2a619273c2de))(pin "2" (uuid 3ba7748d-9c61-4372-9d5e-0f7eef9094c3))(instances (project "TWIP_Mainboard" (path "/dd218a7b-88b6-4921-a935-105a65ce661e" (reference "C9") (unit 1)))))(wire (pts (xy 212.09 101.6)(xy 212.09 96.52))(stroke(width 0)(type default))(uuid e8fcb48d-8cbb-4eb1-a805-155d932cf1ca))(label "+3V3" (at 212.09 96.52 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid fcfb0993-c271-44b7-ac9c-9513376bbbec))(wire (pts (xy 212.09 109.22)(xy 212.09 114.3))(stroke(width 0)(type default))(uuid 3d23a752-203c-4f20-9ce3-4db6b90097e7))(label "GND" (at 212.09 114.3 0) (effects (font (size 1.1 1.1)) (justify left bottom))(uuid 4d3a9a41-07c4-494d-bf15-6aa8c76c565d))(text "Trang 2/2 - khoi 01 (nguon) va tu loc 08, 09, 10, 11. Cac khoi 02-07 o trang 1." (at 16 176 0) (effects (font (size 1.27 1.27)) (justify left left))(uuid 732a3bad-cf6e-4e11-961e-5ab81d8f6f6d))(sheet_instances(path "/"(page "1")))(embedded_fonts no))
