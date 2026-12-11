@@ -1,5 +1,6 @@
-> **Trạng thái đồ án · 18/11/2026.** Nền R12 đã được thử cân bằng và dựng từ 60°. Điều khiển web có
-> 8 hướng và log. Workspace đang ở **RT38-CONT / NET38**, đã build, kiểm thử trên máy và push Git.
+> **Trạng thái đồ án · 11/12/2026.** Nền R12 đã được thử cân bằng và dựng từ 60°. Điều khiển web có
+> 8 hướng và log. Bản hiện hành: **STM32 `RT47-SLIM` / ESP32 `NET47`** — nạp bằng IDE, không còn gói nhị phân.
+> UART STM32 ↔ ESP32 là **921600 8N1** (`Core/Src/usart.c:49` và `STM32_BAUD` trong `.ino`).
 > Mô hình tính pin kê thêm 10 mm. PCB một mặt đồng đã qua kiểm tra KiCad với 31 dây cầu.
 > Tài liệu tổng quan đồ án và các báo cáo RT được giữ ngoài repo (không đưa lên Git).
 >
@@ -9,11 +10,11 @@
 > (`node Simulation/tools/run_governor_sim.cjs --stress`, thêm `--edge`, và `--stress --launch --launch50`).
 > Thư mục `results/` chỉ là đầu ra, không đưa lên Git.
 
-# Mô phỏng R12 hiện hành — RT35 khớp log + RT36 trên header mới
+# Mô phỏng R12 hiện hành — chạy trên header RT47-SLIM
 
 RT35 fit lại đường đặc tính bánh theo log xe 173 s ở pack 11,7 V (`config/motor_pair_r8_20261011.sce`);
 RT19 vẫn giữ governor, mốc hướng sau quay (tối đa0,6s rồi đóng băng) và chốt mốc vị trí200ms sau khi
-phanh yên; ba mức hiện hành là50/80/90cm/s. Header dùng chung nên các sửa RT36 (neo mốc theo duty,
+phanh yên; bốn mức hiện hành là50/80/90/30cm/s (preset3 = 30). Header dùng chung nên các sửa RT36 (neo mốc theo duty,
 trần ngang theo tốc độ lệnh, trần cua 0,90, phanh nhả 0,85) **cũng nằm trong mô hình**; bộ ca hiện tại
 chưa có bài cua riêng ở MAX — muốn kiểm cua phải dựng thêm kịch bản quay.  Chạy `node Simulation/tools/run_governor_sim.cjs --stress --launch --launch50` để thử 12ca khởi hành50 với mốc±2/±3/±4°. `--launch` yêu cầu kèm `--stress` (12ca) vì vector mốc có12 phần tử. Có thể đặt `TWIP_CASE_IDS=3,6` để đối chiếu ca cụ thể; bỏ biến khi chạy đủ12ca. `--launch` còn kiểm tra tham chiếu đã thực hiện đúng hướng, không tính xe đứng im không nhận lệnh là đạt.
 
@@ -39,7 +40,7 @@ Yêu cầu: Windows 64 bit, Scilab 2026.1 và GCC/MinGW 64 bit. Không cần log
 
 Chạy không biểu đồ: Execute `Simulation/current/review_cli.sce` bằng Scilab CLI; script này thoát Scilab sau khi xong.
 
-`current/` chứa bộ chạy hiện hành: 12 trường hợp cân bằng, tiến 50/72 cm/s, lùi, đảo chiều, nhả lệnh trước vật cản giả định, quay trái/phải tại chỗ và bốn hướng chéo. Biểu đồ thêm góc quay thực/đặt và tốc độ quay đặt. `model/` chứa hình học/động lực học; `config/vehicle_baseline.sce` là thông số xe, `motor_supply.sce` là nguồn, `motor_pair_r8_20261011.sce` là đặc tính từng bánh đã hiệu chuẩn. `build_native.ps1` biên dịch các phần điều khiển trực tiếp từ header firmware STM32 để tránh bản sao khác nhau.
+`current/` chứa bộ chạy hiện hành: 12 trường hợp cân bằng, tiến 50/80/90/30 cm/s, lùi, đảo chiều, nhả lệnh trước vật cản giả định, quay trái/phải tại chỗ và bốn hướng chéo. Biểu đồ thêm góc quay thực/đặt và tốc độ quay đặt. `model/` chứa hình học/động lực học; `config/vehicle_baseline.sce` là thông số xe, `motor_supply.sce` là nguồn, `motor_pair_r8_20261011.sce` là đặc tính từng bánh đã hiệu chuẩn. `build_native.ps1` biên dịch các phần điều khiển trực tiếp từ header firmware STM32 để tránh bản sao khác nhau.
 
 Giữ nguyên kích thước và bố trí xe. Tải, ma sát, độ trượt và va chạm chưa được nhận dạng đầy đủ. Các thử nghiệm này không chứng minh khả năng phục hồi ở mọi lực xô hoặc góc lớn; khởi động 60° đã được xác nhận trên xe nhưng mô hình tiếp xúc ở góc lớn còn hạn chế. Không tự động sửa hay nạp firmware khi chạy mô phỏng.
 
