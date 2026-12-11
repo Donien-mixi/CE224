@@ -30,6 +30,19 @@
 #include "balance_trim.h"
 #include "phase2_motion_control.h"
 
+/* Mã bit lỗi ghi vào s_robot.fault. ESP32 và trang web đọc đúng các bit này
+ * (xem Docs/Bang_Ma_Loi_Tu_Dong_Dung.md) nên giá trị phải giữ nguyên. */
+#define BAL_FAULT_STOP      1   /* $STOP từ người vận hành */
+#define BAL_FAULT_HEARTBEAT 2   /* mất packet quá BALANCE_HEARTBEAT_MS */
+#define BAL_FAULT_ANGLE     4   /* |pitch| vượt giới hạn nghiêng */
+#define BAL_FAULT_DISTANCE  8   /* lệch mốc quá budget */
+#define BAL_FAULT_SPEED     16  /* vượt trần tốc độ / interlock */
+#define BAL_FAULT_IMU       32  /* BMI160 đọc lỗi, phải đo lại gyro */
+#define BAL_FAULT_DEADLINE  64  /* nhịp vòng lặp ngoài cửa sổ 4–6 ms */
+#define BAL_FAULT_CALIB     128 /* mất hiệu chuẩn gyro */
+#define BAL_FAULT_CONFIG    256 /* cấu hình cảm biến không khớp */
+#define BAL_FAULT_NONFINITE 512 /* giá trị không hữu hạn */
+
 static BalanceGovernor bal_governor;
 
 /* Hook governor cho quỹ đạo dọc: balance_motion.c có bản yếu, ở đây cài bản mạnh
@@ -121,7 +134,7 @@ void Robot_Init(void) {
   bal_imu_failed=false;
   uint8_t cfg[6];
   bal_config_ok=BMI160_GetConfig(cfg)&&cfg[1]==0xd1&&cfg[2]==0x28&&cfg[3]==8&&cfg[4]==0x28&&cfg[5]==0;
-  if(!bal_config_ok)s_robot.fault|=256;
+  if(!bal_config_ok)s_robot.fault|=BAL_FAULT_CONFIG;
   float init_pitch = Filter_CalibratedRawPitch(init_imu.ax, init_imu.az);
   Filter_Init(init_pitch);
 
@@ -154,7 +167,7 @@ void Robot_ImuRecovery(void) {
   if (ok) {
     bal_imu_failed = false;
     s_robot.fault &= (uint16_t)~(32U | 256U);
-    s_robot.fault |= BMI160_CalibrationOK() ? 0U : 128U;
+    s_robot.fault |= BMI160_CalibrationOK() ? 0U : BAL_FAULT_CALIB;
     s_robot.ready = 0;
     s_robot.state = ROBOT_STATE_STANDBY;
     LED_SetPattern(LED_PATTERN_SLOW_BLINK);
@@ -189,7 +202,7 @@ void Robot_RecalibrateIMU(void) {
   /* Recovery is attempted only in main, with motors stopped and TIM4 paused.
    * Do not re-enter a stuck HAL I2C transaction from every200Hz interrupt. */
   if((bal_imu_failed||(s_robot.fault&(32U|256U)))&&!BMI160_Init()){
-    bal_imu_failed=true;s_robot.fault|=32;s_robot.state=ROBOT_STATE_EMERGENCY;
+    bal_imu_failed=true;s_robot.fault|=BAL_FAULT_IMU;s_robot.state=ROBOT_STATE_EMERGENCY;
     LED_SetPattern(LED_PATTERN_ALARM);Buzzer_On();
     __HAL_TIM_SET_COUNTER(&htim4,0);HAL_TIM_Base_Start_IT(&htim4);return;
   }
@@ -203,7 +216,7 @@ void Robot_RecalibrateIMU(void) {
     s_robot.state = ROBOT_STATE_EMERGENCY;
     LED_SetPattern(LED_PATTERN_ALARM);
     Buzzer_On();
-    s_robot.fault|=32;s_robot.ready=0;
+    s_robot.fault|=BAL_FAULT_IMU;s_robot.ready=0;
     __HAL_TIM_SET_COUNTER(&htim4,0);HAL_TIM_Base_Start_IT(&htim4);
     return; /* Keep fault telemetry alive; motor stays stopped. */
   }
@@ -301,7 +314,7 @@ static void robot_tick_start(void) {
 static void robot_read_inputs(void) {
     RobotTick *t=&bal_tick;
     t->imu=(BMI160_Data_t){0};t->valid=!bal_imu_failed&&BMI160_Read_All(&t->imu);
-    if(!t->valid) {bal_imu_failed=true;BalanceStop(32);s_robot.state=ROBOT_STATE_EMERGENCY;}
+    if(!t->valid) {bal_imu_failed=true;BalanceStop(BAL_FAULT_IMU);s_robot.state=ROBOT_STATE_EMERGENCY;}
     else {
         /* No runtime controller switching in the finalized R12 baseline. */
                 s_robot.pitch=Filter_Complementary_Update(t->imu.gy,t->imu.ax,t->imu.az,0.005f);
@@ -321,12 +334,12 @@ static void robot_check_safe_state(void) {
     RobotTick *t=&bal_tick;
     /* Verify register setup outside IRQ at initialization/recalibration instead. */
     s_robot.v_target=s_robot.steer_cmd=0;
-    if(t->cmd->emergency_stop) {t->cmd->emergency_stop=0;t->cmd->arm_request=0;BalanceStop(1);}
-    if(!BMI160_CalibrationOK()) {s_robot.fault|=128;bal_still=0;}
+    if(t->cmd->emergency_stop) {t->cmd->emergency_stop=0;t->cmd->arm_request=0;BalanceStop(BAL_FAULT_STOP);}
+    if(!BMI160_CalibrationOK()) {s_robot.fault|=BAL_FAULT_CALIB;bal_still=0;}
     t->norm=t->imu.ax*t->imu.ax+t->imu.ay*t->imu.ay+t->imu.az*t->imu.az;
     t->finite=isfinite(s_robot.pitch)&&isfinite(s_robot.gyro_rate)&&
         isfinite(s_robot.v_actual)&&isfinite(s_robot.x_actual);
-    if(!t->finite)BalanceStop(512);
+    if(!t->finite)BalanceStop(BAL_FAULT_NONFINITE);
 }
 
 /* Bước 8: cổng ARM — đứng yên 200 ms, góc/gyro/bánh trong hạn, nhịp hợp lệ. */
@@ -367,7 +380,7 @@ static void robot_handle_arm(void) {
 /* Bước 10: chuỗi veto khi đang BALANCING — dừng ngay khi có lỗi. */
 static void robot_run_veto_chain(void) {
     RobotTick *t=&bal_tick;
-    if(HAL_GetTick()-t->cmd->last_cmd_time>BALANCE_HEARTBEAT_MS){BalanceStop(2);return;}
+    if(HAL_GetTick()-t->cmd->last_cmd_time>BALANCE_HEARTBEAT_MS){BalanceStop(BAL_FAULT_HEARTBEAT);return;}
     uint16_t impact_fault=BalanceMotion_Impact(&bal_motion,!bal_startup.active&&!t->just_armed,s_robot.gyro_rate,t->norm);
     if(impact_fault){BalanceStop(impact_fault);return;}
     uint16_t startup_fault=BalanceStartup_Update(&bal_startup,s_robot.pitch,s_robot.gyro_rate,s_robot.v_actual,HAL_GetTick());
@@ -413,7 +426,7 @@ static void robot_run_veto_chain(void) {
     if(!BalanceMotion8_Update(&bal_motion,&bal_turn,
         drive_mode,
         t->cmd->drive_word,t->cmd->drive_turn,s_robot.x_actual,s_robot.pitch,s_robot.gyro_rate,s_robot.v_actual,
-        BalanceTurn_Yaw(),(s_robot.v_right-s_robot.v_left)/CAT_PARAM[0],HAL_GetTick())){BalanceStop(512);return;}
+        BalanceTurn_Yaw(),(s_robot.v_right-s_robot.v_left)/CAT_PARAM[0],HAL_GetTick())){BalanceStop(BAL_FAULT_NONFINITE);return;}
     if(bal_governor.limited)bal_motion.flags|=16384U;
     if(previous_turn*bal_turn.requested<0)bal_catalog[CAT_N]=0;
     bal_motion.flags|=(t->cmd->drive_speed_preset==2?4096U:0U)|(bal_max_envelope?8192U:0U);
@@ -421,15 +434,15 @@ static void robot_run_veto_chain(void) {
     s_robot.x_target=bal_motion.x_ref;s_robot.v_target=bal_motion.v_ref;
     uint16_t motion_fault=BalanceMotion_Fault(&bal_motion,s_robot.x_actual,HAL_GetTick());
     if(motion_fault){BalanceStop(motion_fault);return;}
-    if(fabsf(s_robot.pitch)>BalanceRecovery_Angle(&bal_recovery,bal_startup.angle_limit)){BalanceStop(4);return;}
-    if(fabsf(s_robot.x_actual-bal_motion.x_ref)>BalanceRecovery_Distance(&bal_recovery,bal_startup.budget)){BalanceStop(8);return;}
+    if(fabsf(s_robot.pitch)>BalanceRecovery_Angle(&bal_recovery,bal_startup.angle_limit)){BalanceStop(BAL_FAULT_ANGLE);return;}
+    if(fabsf(s_robot.x_actual-bal_motion.x_ref)>BalanceRecovery_Distance(&bal_recovery,bal_startup.budget)){BalanceStop(BAL_FAULT_DISTANCE);return;}
     /* Mẫu vượt trần là quán tính khi vòng R12 đang bắt nghiêng, không phải lệnh
      * dừng: cắt motor lúc đó chính là làm xe ngã. Trần đi theo lệnh (|v_ref|+0,12),
      * cần 200 ms vượt liên tục, và mốc 1,45 m/s vẫn cắt ngay. */
     float speed_ceiling=bal_max_envelope?1.12f:BalanceRecovery_Speed(&bal_recovery,BalanceStartup_SpeedLimit(&bal_startup));
     if(BalanceInterlock_Step(&bal_interlock,s_robot.v_actual,s_robot.v_left,s_robot.v_right,
-        speed_ceiling,bal_motion.v_ref,bal_max_envelope)){BalanceStop(16);return;}
-    if(t->spacing<4000||t->spacing>6000)BalanceStop(64);
+        speed_ceiling,bal_motion.v_ref,bal_max_envelope)){BalanceStop(BAL_FAULT_SPEED);return;}
+    if(t->spacing<4000||t->spacing>6000)BalanceStop(BAL_FAULT_DEADLINE);
 }
 
 /* Bước 11–14: lõi R12 (nguồn PWM duy nhất), bù bánh trái, ghi PWM hoặc dừng. */
@@ -445,7 +458,7 @@ static void robot_apply_balance_law(void) {
             s_robot.v_left,s_robot.v_right,
             (-(float)ticks_r-(float)ticks_l)*METERS_PER_TICK};
         float output[4];
-        if(!motion_cat_step8_mode(input,bal_catalog,output,bal_motion.x_ref,bal_motion.v_ref,bal_turn.psi_ref,bal_turn.w_ref,bal_turn.rate_mode))BalanceStop(512);
+        if(!motion_cat_step8_mode(input,bal_catalog,output,bal_motion.x_ref,bal_motion.v_ref,bal_turn.psi_ref,bal_turn.w_ref,bal_turn.rate_mode))BalanceStop(BAL_FAULT_NONFINITE);
         else if(t->just_armed) {
             /* Observer updates once; first ARM tick still holds brake. */
             bal_catalog[CAT_N]=bal_catalog[CAT_N+2]=0;
@@ -471,7 +484,7 @@ static void robot_apply_balance_law(void) {
 static void robot_check_deadline(void) {
     RobotTick *t=&bal_tick;
     t->execution=(uint32_t)(DWT->CYCCNT-t->begin)/(SystemCoreClock/1000000U);
-    if(t->execution>4000 && (s_robot.state==ROBOT_STATE_BALANCING||s_robot.state==ROBOT_STATE_BENCH_TEST))BalanceStop(64);
+    if(t->execution>4000 && (s_robot.state==ROBOT_STATE_BALANCING||s_robot.state==ROBOT_STATE_BENCH_TEST))BalanceStop(BAL_FAULT_DEADLINE);
 }
 
 /* Bước 16: telemetry 122 B mỗi 4 nhịp (50 Hz) vào queue IRQ→main. */
