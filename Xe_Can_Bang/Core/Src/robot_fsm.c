@@ -24,9 +24,13 @@
 #include "balance_startup.h"
 #include "balance_recovery.h"
 #include "balance_governor.h"
-static BalanceGovernor bal_governor;
 #include "balance_motion.h"
 #include "balance_turn.h"
+#include "balance_interlock.h"
+#include "balance_trim.h"
+#include "phase2_motion_control.h"
+
+static BalanceGovernor bal_governor;
 
 /* Hook governor cho quỹ đạo dọc: balance_motion.c có bản yếu, ở đây cài bản mạnh
  * để nối ramp/neo vào bộ trần tốc độ-lực duy nhất của xe. */
@@ -38,10 +42,6 @@ void BalanceMotion_AnchorHook(float *ref,float position,int wanted){
 }
 int BalanceMotion_GovernorActive(void){ return 1; }
 
-#include "balance_interlock.h"
-#include "balance_trim.h"
-
-#include "phase2_motion_control.h"
 static BalanceStartup bal_startup={.budget=.30f,.angle_limit=25.0f};
 static BalanceRecovery bal_recovery;
 static BalanceMotion bal_motion;

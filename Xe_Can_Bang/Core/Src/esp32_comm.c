@@ -1,5 +1,3 @@
-#include "drive8_protocol.h"
-
 /**
   ******************************************************************************
   * @file    esp32_comm.c
@@ -8,6 +6,7 @@
   */
 
 #include "esp32_comm.h"
+#include "drive8_protocol.h"
 #include "usart.h"
 #include "robot_fsm.h"
 #include <math.h>
