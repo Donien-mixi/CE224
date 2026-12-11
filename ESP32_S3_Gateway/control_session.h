@@ -1,6 +1,6 @@
+#pragma once
 #include "drive8_protocol.h"
 
-#pragma once
 // Main-loop only: HTTP handlers and WebSocket callbacks share this session state.
 // UART capture fields are read under captureMutex; no UART protocol changes.
 static uint32_t controlTokens[WEBSOCKETS_SERVER_CLIENT_MAX]={};
