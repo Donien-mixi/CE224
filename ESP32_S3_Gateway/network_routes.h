@@ -28,7 +28,7 @@ static void setupNetworkRoutes(){
  };
  server.on("/network-status",HTTP_GET,[status](){status(false);});
  server.on("/network-log",HTTP_GET,[status](){status(true);});
- /* RT42: doi kenh AP khi xe dang KHONG can bang.
+ /* doi kenh AP khi xe dang KHONG can bang.
   * Ly do: kenh chon luc khoi dong co the sai vai phut sau (hang xom bat AP moi,
   * hoac ban do den noi khac). Doi kenh lam client mat ket noi ~1-2s nen CHI cho
   * phep khi motor dang dung (khong co khung balance moi, hoac state khong phai3/7),

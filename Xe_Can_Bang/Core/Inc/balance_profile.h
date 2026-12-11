@@ -3,9 +3,9 @@
  *
  * Thông số CHỈNH ĐƯỢC của xe nằm ở tuning.h. Tệp này chỉ chứa thứ không được
  * chỉnh bừa: build ID, luật lực R12, hiệu chuẩn cảm biến, cổng ARM, capture và
- * các ngưỡng cắt an toàn. Legacy PID constants below support diagnostic/library
- * code only; they are not a selectable balance controller. Raw test data must
- * never use the following sensor corrections.
+ * các ngưỡng cắt an toàn. Năm hằng BALANCE_KP/KD/KI_* bên dưới là giá trị PID lịch sử:
+ * firmware hiện không dùng và chúng không phải bộ điều khiển chọn được. Dữ liệu thô
+ * không bao giờ được dùng các hiệu chuẩn cảm biến dưới đây.
  */
 #include "tuning.h"
 

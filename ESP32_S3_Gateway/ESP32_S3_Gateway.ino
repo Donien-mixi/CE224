@@ -101,7 +101,7 @@ bool acceptBalanceFrame() {
 /* Cấu hình Wi-Fi SoftAP */
 const char* AP_SSID = "TWIP_RACER_S3";
 const char* AP_PASS = "12345678";
-/* RT41: kênh AP. Mặc định quét một lần lúc khởi động để chọn kênh ít nhiễu nhất
+/* Kênh AP. Mặc định quét một lần lúc khởi động để chọn kênh ít nhiễu nhất
  * trong1/6/11; đặt GATEWAY_AP_CHANNEL_SCAN=0 để luôn dùng GATEWAY_AP_CHANNEL. */
 #ifndef GATEWAY_AP_CHANNEL_SCAN
 #define GATEWAY_AP_CHANNEL_SCAN 1
@@ -117,7 +117,7 @@ static uint8_t gatewayApChannel=GATEWAY_AP_CHANNEL;
 /* Cấu hình chân UART giao tiếp với STM32F411CEU6 */
 #define STM32_RX_PIN  18  // Nối với STM32 PB6 (USART1_TX)
 #define STM32_TX_PIN  17  // Nối với STM32 PB7 (USART1_RX)
-/* RT41: 115200 -> 921600, PHẢI đổi cùng lúc với USART1 trên STM32 (usart.c và
+/* 115200 -> 921600, PHẢI đổi cùng lúc với USART1 trên STM32 (usart.c và
  * Xe_Can_Bang.ioc). Lý do: ở115200 một khung telemetry122B giữ TX DMA10,6ms
  * trong mỗi20ms (53% thời gian), nên35 byte lệnh phải xếp sau nó và khung BINFO
  * hay gặp kênh bận; ở921600 khung đó chỉ1,3ms (6,7%) và lệnh0,38ms.
@@ -206,7 +206,7 @@ void setup() {
   WiFi.setSleep(false);
   uint8_t apChannel=GATEWAY_AP_CHANNEL;
 #if GATEWAY_AP_CHANNEL_SCAN
-  /* RT41: channel6 was hard-coded, so every neighbour AP on6 shares our airtime
+  /* channel6 was hard-coded, so every neighbour AP on6 shares our airtime
    * and the command stream pays for it in retransmits. Scan once, bounded (the
    * ESP32 scan has no timeout argument, so this is per-channel instead of
    * unlimited), and take the quietest of1/6/11. A failed/empty scan keeps6.
@@ -236,7 +236,7 @@ void setup() {
 #endif
   bool apOK=WiFi.softAP(AP_SSID,AP_PASS,apChannel,false,4);
   esp_err_t bwOK=esp_wifi_set_bandwidth(WIFI_IF_AP,WIFI_BW_HT20);
-  /* P1.5: DTIM=1, beacon 100 ms -> dien thoai thuc day thuong xuyen hon, giam duoi tre Wi-Fi. */
+  /* DTIM=1, beacon 100 ms -> dien thoai thuc day thuong xuyen hon, giam duoi tre Wi-Fi. */
   {
     wifi_config_t apcfg;
     if(esp_wifi_get_config(WIFI_IF_AP,&apcfg)==ESP_OK){
@@ -245,8 +245,8 @@ void setup() {
       esp_wifi_set_config(WIFI_IF_AP,&apcfg);
     }
   }
-  /* NET34: ha cong suat phat tu 17 dBm xuong 11 dBm.
-   * Log RT32 (ba file (3)(5)/(4)(5)/(5)(5)) cho thay ESP32 reset do SUT AP NGUON
+  /* Ha cong suat phat tu 17 dBm xuong 11 dBm.
+   * Do duoc: ESP32 reset do SUT AP NGUON
    * (reset=brownout) moi khi motor dao chieu; dinh dong WiFi la mot phan cua xung
    * do. 11 dBm giam dinh khoang 100 mA, van du tam phong/trong nha. Neu can xa hon
    * thi doi lai 17 dBm va tang tu nguon (xem Docs/RT33_On_Dinh_Ket_Noi.md). */
@@ -269,7 +269,7 @@ void setup() {
 
   /* Cấu hình Web Server phục vụ giao diện HUD */
   auto serveDashboard=[](){
-    /* P2.1: trang nen gzip (54,8 KB -> 18,1 KB) + ETag; 304 khi chua doi. */
+    /* Trang nen gzip (54,8 KB -> 18,1 KB) + ETag; 304 khi chua doi. */
     String inm=server.header("If-None-Match");
     if(inm.length()&&inm==String("\"" DASHBOARD_ETAG "\"")){server.send(304);return;}
     server.sendHeader("ETag","\"" DASHBOARD_ETAG "\"");
@@ -357,7 +357,7 @@ void loop() {
     xSemaphoreGive(captureMutex);
     if(balancing){Serial1.print("$PING*\r\n");lastKeepalive=tick;}
   }
-  /* RT42: the phone's RSSI/PHY mode is the only way to tell interference from
+  /* the phone's RSSI/PHY mode is the only way to tell interference from
    * distance. Refresh it at 0.5 Hz; it is reported by /network-status and in the
    * log header, so every future log carries the radio evidence. */
   static uint32_t lastRadio=0;

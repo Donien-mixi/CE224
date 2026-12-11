@@ -56,19 +56,6 @@ void Motor_Stop(void);
  */
 void Motor_Brake(void);
 
-/**
- * @brief  Tự kiểm tra quay thử 2 động cơ khi khởi động (Self-Test)
- */
-
-/**
- * @brief  Đo ngưỡng ma sát tĩnh (Deadband) của 2 động cơ
- */
-
-/**
- * @brief  Chế độ kiểm tra liên tục 2 động cơ và hỗ trợ đo điện áp VOM
- *         (Chạy vòng lặp vô hạn: Trái -> Phải -> Tiến -> Lùi)
- */
-
 #ifdef __cplusplus
 }
 #endif

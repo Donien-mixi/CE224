@@ -14,7 +14,7 @@ typedef struct __attribute__((packed)) {
     float pitch, gyro, v_l, v_r, x, v_cmd, theta_cmd, pwm_base, integral;
     uint16_t fault, dropped;
     uint8_t state, ready;
-    uint8_t controller; // 7 or 12; 8DIR sync0x60a5, never inferred from PWM
+    uint8_t controller; // luôn 12 (R12, sync 0x60a5); không suy ra từ PWM
     uint8_t capture; // phase:0 normal,1 startup,2 disturbance recovery; 122-byte motion layout
     float distance_limit; // allocated once on ARM, hard ceiling1m
     float x_ref,v_ref;

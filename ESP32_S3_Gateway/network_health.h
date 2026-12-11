@@ -27,7 +27,7 @@ static void gatewayHealthBegin(){
   portEXIT_CRITICAL(&wifiHealthMux);
  });
 }
-/* RT42: chan song va chat luong duong lenh.
+/* chan song va chat luong duong lenh.
  * ESP32-S3 chi co radio 2.4GHz (khong co 5GHz); AP chay HT20 o kenh 1..13 - nen
  * Wi-Fi, Bluetooth/BLE, camera 2.4GHz va lo vi song deu nam cung bang. Hai so do
  * duoi day la cach duy nhat de phan biet "nhieu song" voi "song yeu":

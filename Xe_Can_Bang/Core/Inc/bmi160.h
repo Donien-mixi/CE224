@@ -100,11 +100,6 @@ void BMI160_GetBias(float bias[3]);
 void BMI160_Calibrate_Gyro(uint16_t samples);
 bool BMI160_CalibrationOK(void);
 
-/**
-  * @brief  Chạy quy trình kiểm tra toàn diện cảm biến BMI160 trên STM32
-  *         (Quét bus I2C, đọc Chip ID 0xD1, khởi tạo, đo bias và in dữ liệu qua UART1)
-  */
-
 #ifdef __cplusplus
 }
 #endif

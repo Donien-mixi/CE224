@@ -113,7 +113,7 @@ static void Parse_Packet(const char* packet)
 }
 
 static void esp32_comm_process_inner(void);
-/* P1.4: chi goi tu ISR TIM4 (200 Hz); guard giu an toan neu ham bi goi lai. */
+/* Chi goi tu ISR TIM4 (200 Hz); guard giu an toan neu ham bi goi lai. */
 static volatile uint8_t s_comm_busy;
 void ESP32_Comm_Process(void)
 {

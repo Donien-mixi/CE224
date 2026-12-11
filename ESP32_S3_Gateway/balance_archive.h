@@ -8,9 +8,8 @@
 static SemaphoreHandle_t archiveMutex;
 static uint8_t *archiveBuffer;
 static volatile uint32_t archiveGeneration=0,archiveSaved=0,archiveError=0;
-/* RT23 deferred recovery: f_mkfs on9.9MB takes tens of seconds, so the web task
- * only queues it. The archive task owns the call, which means the HTTP request
- * returns at once and a second click cannot stack two formats. */
+/* f_mkfs trên 9,9 MB mất hàng chục giây, nên web task chỉ xếp hàng yêu cầu. Archive
+ * task sở hữu lời gọi: HTTP trả về ngay và bấm hai lần không thể xếp hai lần format. */
 static volatile bool archiveFormatRequest=false;
 static volatile uint8_t archiveFormatState=0; /*0 idle,1 queued,2 running,3 ok,4 failed*/
 static bool archiveMounted=false;
@@ -104,9 +103,9 @@ static void archiveTask(void *){
    xSemaphoreTake(archiveMutex,portMAX_DELAY);if(file)file.close();archiveCurrentName[0]=0;xSemaphoreGive(archiveMutex);
    generation=gen;source=0;index=0;entry=-1;archiveSaved=0;
   }
-  /* NET34: khong ghi Flash khi xe dang can bang/chay.
-   * Log RT32 (3)(5)(4)(5)(5)(5): ESP32 reset lien tuc, hai nguyen nhan da do duoc
-   * (8 log reset=brownout, 1 log reset=interrupt_watchdog). Moi lan ghi Flash la mot
+  /* Khong ghi Flash khi xe dang can bang/chay.
+   * Da do duoc hai nguyen nhan reset ESP32: 8 log reset=brownout, 1 log
+   * reset=interrupt_watchdog. Moi lan ghi Flash la mot
    * cua so cache bi tat va la luc FAT de bi hong neu nguon sut -> archive_error=1.
    * Vi vay trong luc chay chi giu log trong RAM (du ~6 phut), va ghi Flash MOT LAN
    * khi da dung (settled). Trang web cung chi cho tai log sau khi STOP. */
@@ -168,7 +167,7 @@ static void archiveAttach(){
 static void archiveBegin(){
  archiveError=1;
  if(!archiveCreateResources()){archiveError=5;return;}
- /* RT23: only the first64kB decides whether this partition has ever been
+ /* Only the first64kB decides whether this partition has ever been
   * formatted. The old probe read all9.9MB (20 224 flash reads +2 528 delay(1))
   * on every boot whose mount failed - and on this unit the mount has failed
   * every boot since the volume was corrupted (archive_error=1 in all8 logs),

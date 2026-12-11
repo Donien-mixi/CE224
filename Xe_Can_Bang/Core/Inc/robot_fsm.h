@@ -20,12 +20,12 @@ extern "C" {
 typedef enum {
     ROBOT_STATE_INIT = 0,       // Khởi tạo phần cứng
     ROBOT_STATE_CALIBRATING,    // Lấy 500 mẫu hiệu chuẩn Gyro tĩnh
-    ROBOT_STATE_STANDBY,        // Chờ người dùng dựng xe (|pitch| < 15 độ)
-    ROBOT_STATE_BALANCING,      // Cân bằng chế độ thường (tối đa +-8 độ)
-    ROBOT_STATE_RACING,         // Cân bằng chế độ đua tốc độ cao (tối đa +-15 độ)
-    ROBOT_STATE_FALLEN,         // Xe bị ngã (|pitch| > 45 độ) -> Cắt PWM
-    ROBOT_STATE_EMERGENCY,      // Lỗi khẩn cấp (I2C đứt, quá dòng, mất cảm biến)
-    ROBOT_STATE_BENCH_TEST = 7  // Chế độ thử nghiệm quay động cơ trực tiếp trên bàn
+    ROBOT_STATE_STANDBY,        // Chờ lệnh ARM: |pitch| ≤ 60°, gyro ≤ 6 °/s, bánh < 0,05 m/s, đứng yên 200 ms
+    ROBOT_STATE_BALANCING,      // Đang giữ thăng bằng và nhận $MOVE8; cắt khi |pitch| > 25°
+    ROBOT_STATE_RACING,         // Giá trị lịch sử (4): firmware hiện không gán, phải giữ số để khung log không đổi
+    ROBOT_STATE_FALLEN,         // Xe bị ngã (|pitch| > 25°, BALANCE_STOP_ANGLE) -> cắt PWM
+    ROBOT_STATE_EMERGENCY,      // Lỗi khẩn cấp (I2C đứt, mất cảm biến, nhịp > 4 ms)
+    ROBOT_STATE_BENCH_TEST = 7  // Giá trị lịch sử (7): chế độ quay động cơ trên bàn đã bỏ, firmware không còn gán
 } Robot_State_t;
 #define ROBOT_STATE_DIAGNOSTIC ((Robot_State_t)8)
 #define ROBOT_STATE_TEST_DONE ((Robot_State_t)9)
