@@ -118,7 +118,7 @@ int BalanceMotion_Update(BalanceMotion *s, bool allow, uint32_t word, float posi
             s->release_ticks = 0;
             s->held_dir = 0;
             BalanceMotion_BeginBrake(s, position, now);
-        } else  {
+        } else {
             if (s->release_ticks < 60000U)
                 s->release_ticks++;
             if (s->release_ticks >= BALANCE_MOTION_RELEASE_HOLD_TICKS) {

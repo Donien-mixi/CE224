@@ -47,22 +47,26 @@ void BuzzerLED_Update(uint32_t current_tick_ms) {
         Buzzer_Off();
     }
     switch (s_led_pattern) {
-        case LED_PATTERN_SLOW_BLINK : if (current_tick_ms - s_last_led_toggle >= 500) {
+        case LED_PATTERN_SLOW_BLINK:
+        if (current_tick_ms - s_last_led_toggle >= 500) {
             LED_Toggle();
             s_last_led_toggle = current_tick_ms;
         }
         break;
-        case LED_PATTERN_FAST_BLINK : if (current_tick_ms - s_last_led_toggle >= 100) {
+        case LED_PATTERN_FAST_BLINK:
+        if (current_tick_ms - s_last_led_toggle >= 100) {
             LED_Toggle();
             s_last_led_toggle = current_tick_ms;
         }
         break;
-        case LED_PATTERN_ALARM : if (current_tick_ms - s_last_led_toggle >= 50) {
+        case LED_PATTERN_ALARM:
+        if (current_tick_ms - s_last_led_toggle >= 50) {
             LED_Toggle();
             s_last_led_toggle = current_tick_ms;
         }
         break;
-        case LED_PATTERN_HEARTBEAT : if (s_heartbeat_step == 0 && (current_tick_ms - s_last_led_toggle >= 800)) {
+        case LED_PATTERN_HEARTBEAT:
+        if (s_heartbeat_step == 0 && (current_tick_ms - s_last_led_toggle >= 800)) {
             LED_On();
             s_last_led_toggle = current_tick_ms;
             s_heartbeat_step = 1;
@@ -80,6 +84,9 @@ void BuzzerLED_Update(uint32_t current_tick_ms) {
             s_heartbeat_step = 0;
         }
         break;
-        case LED_PATTERN_OFF : case LED_PATTERN_ON : default : break;
+        case LED_PATTERN_OFF:
+        case LED_PATTERN_ON:
+        default:
+        break;
     }
 }

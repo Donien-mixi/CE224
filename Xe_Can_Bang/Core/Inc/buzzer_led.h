@@ -6,7 +6,12 @@ extern "C" {
 #include "main.h"
 #include <stdint.h>
     typedef enum {
-        LED_PATTERN_OFF = 0, LED_PATTERN_ON, LED_PATTERN_SLOW_BLINK, LED_PATTERN_FAST_BLINK, LED_PATTERN_HEARTBEAT, LED_PATTERN_ALARM
+        LED_PATTERN_OFF = 0,
+        LED_PATTERN_ON,
+        LED_PATTERN_SLOW_BLINK,
+        LED_PATTERN_FAST_BLINK,
+        LED_PATTERN_HEARTBEAT,
+        LED_PATTERN_ALARM
     }
     LED_Pattern_t;
     void BuzzerLED_Init(void);

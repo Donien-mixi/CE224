@@ -28,11 +28,13 @@ static inline void cat_allocate(float total, float yaw, const float *v, float *o
         float friction = smooth * CAT_FRICTION[j * 2 + direction] + (1 - smooth) * CAT_START[j * 2 + direction];
         loss[j] = CAT_PARAM[2] / CAT_VNL[j * 2 + direction] * v[j] + friction * sign;
     }
-    float low[2] =  {
-        -capacity - loss[0], -capacity - loss[1]
+    float low[2] = {
+        -capacity - loss[0],
+        -capacity - loss[1]
     };
-    float high[2] =  {
-        capacity - loss[0], capacity - loss[1]
+    float high[2] = {
+        capacity - loss[0],
+        capacity - loss[1]
     };
     total = fmaxf(low[0] + low[1], fminf(high[0] + high[1], total));
     float average = total * .5f;
@@ -51,8 +53,11 @@ static inline int cat_step(const float *in, float *s, float *out) {
             v += CAT_A[i * CAT_N + j] * s[j];
         z[i] = v;
     }
-    float measurement[4] =  {
-        in[3] - CAT_PARAM[1] * s[CAT_N + 1], .5f * (in[4] + in[5]), in[1], in[2]
+    float measurement[4] = {
+        in[3] - CAT_PARAM[1] * s[CAT_N + 1],
+        .5f * (in[4] + in[5]),
+        in[1],
+        in[2]
     };
     for (int i = 0; i < 4; i++) {
         err[i] = measurement[i];
@@ -66,8 +71,11 @@ static inline int cat_step(const float *in, float *s, float *out) {
     }
     float theta0 = in[0] + .03f * in[1], theta = theta0 + CAT_PARAM[11] * (z[2] - theta0);
     float omega = in[1] + CAT_PARAM[11] * (z[3] - in[1]);
-    float x[4] =  {
-        in[3] + CAT_PARAM[1] * (theta - s[CAT_N + 1]), .5f * (in[4] + in[5]) + CAT_PARAM[1] * omega, theta, omega
+    float x[4] = {
+        in[3] + CAT_PARAM[1] * (theta - s[CAT_N + 1]),
+        .5f * (in[4] + in[5]) + CAT_PARAM[1] * omega,
+        theta,
+        omega
     };
     float request = 0;
     for (int i = 0; i < 4; i++)

@@ -9,8 +9,10 @@
 static uint8_t s_rx_dma_buf[ESP32_RX_BUF_SIZE];
 static uint16_t s_rx_read_idx = 0;
 static uint8_t s_tx_dma_buf[ESP32_TX_BUF_SIZE];
-static ESP32_Command_t s_command =  {
-    .trigger_calib = 0, .emergency_stop = 0, .last_cmd_time = 0
+static ESP32_Command_t s_command = {
+    .trigger_calib = 0,
+    .emergency_stop = 0,
+    .last_cmd_time = 0
 };
 #define PARSER_BUF_SIZE 64
 static char s_packet_buf[PARSER_BUF_SIZE];
@@ -139,7 +141,7 @@ static void esp32_comm_process_inner(void) {
                 s_packet_idx = 0;
             } else  if (s_packet_idx < (PARSER_BUF_SIZE - 1)) {
                 s_packet_buf[s_packet_idx++] = (char)b;
-            } else  {
+            } else {
                 s_in_packet = 0;
                 s_packet_idx = 0;
             }

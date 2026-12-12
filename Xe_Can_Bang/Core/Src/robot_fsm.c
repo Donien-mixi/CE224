@@ -41,8 +41,9 @@ void BalanceMotion_AnchorHook(float *ref, float position, int wanted) {
 int BalanceMotion_GovernorActive(void) {
     return 1;
 }
-static BalanceStartup bal_startup =  {
-    .budget = .30f, .angle_limit = 25.0f
+static BalanceStartup bal_startup = {
+    .budget = .30f,
+    .angle_limit = 25.0f
 };
 static BalanceRecovery bal_recovery;
 static BalanceMotion bal_motion;
@@ -50,8 +51,21 @@ static BalanceTurn bal_turn;
 static uint32_t bal_last_cycle;
 static uint16_t bal_still;
 static const uint8_t bal_controller = BALANCE_DEFAULT_CONTROLLER;
-static Robot_Data_t s_robot =  {
-    .state = ROBOT_STATE_INIT, .pitch = 0.0f, .gyro_rate = 0.0f, .x_actual = 0.0f, .x_target = 0.0f, .v_actual = 0.0f, .v_left = 0.0f, .v_right = 0.0f, .v_target = 0.0f, .steer_cmd = 0.0f, .pwm_left = 0, .pwm_right = 0, .batt_voltage = 0.0f, .loop_count = 0
+static Robot_Data_t s_robot = {
+    .state = ROBOT_STATE_INIT,
+    .pitch = 0.0f,
+    .gyro_rate = 0.0f,
+    .x_actual = 0.0f,
+    .x_target = 0.0f,
+    .v_actual = 0.0f,
+    .v_left = 0.0f,
+    .v_right = 0.0f,
+    .v_target = 0.0f,
+    .steer_cmd = 0.0f,
+    .pwm_left = 0,
+    .pwm_right = 0,
+    .batt_voltage = 0.0f,
+    .loop_count = 0
 };
 static bool bal_config_ok;
 static volatile bool bal_imu_failed;
@@ -275,7 +289,7 @@ static void robot_read_inputs(void) {
         bal_imu_failed = true;
         BalanceStop(BAL_FAULT_IMU);
         s_robot.state = ROBOT_STATE_EMERGENCY;
-    } else  {
+    } else {
         s_robot.pitch = Filter_Complementary_Update(t->imu.gy, t->imu.ax, t->imu.az, 0.005f);
         s_robot.gyro_rate = PITCH_GYRO_SIGN * t->imu.gy;
         Encoder_Update(0.005f);
@@ -416,8 +430,14 @@ static void robot_apply_balance_law(void) {
     if (s_robot.state == ROBOT_STATE_BALANCING && bal_controller == BALANCE_CONTROLLER_R12) {
         int32_t ticks_l, ticks_r;
         Encoder_GetHardwareTicks(&ticks_l, &ticks_r);
-        float input[7] =  {
-            s_robot.pitch * DEG_TO_RAD, s_robot.gyro_rate * DEG_TO_RAD, PITCH_ACC_SIGN * Filter_CalibratedRawPitch(t->imu.ax, t->imu.az) * DEG_TO_RAD, .5f * ((float)ticks_l - (float)ticks_r) * METERS_PER_TICK, s_robot.v_left, s_robot.v_right, (-(float)ticks_r - (float)ticks_l) * METERS_PER_TICK
+        float input[7] = {
+            s_robot.pitch * DEG_TO_RAD,
+            s_robot.gyro_rate * DEG_TO_RAD,
+            PITCH_ACC_SIGN * Filter_CalibratedRawPitch(t->imu.ax, t->imu.az) * DEG_TO_RAD,
+            .5f * ((float)ticks_l - (float)ticks_r) * METERS_PER_TICK,
+            s_robot.v_left,
+            s_robot.v_right,
+            (-(float)ticks_r - (float)ticks_l) * METERS_PER_TICK
         };
         float output[4];
         if (!motion_cat_step8_mode(input, bal_catalog, output, bal_motion.x_ref, bal_motion.v_ref, bal_turn.psi_ref, bal_turn.w_ref, bal_turn.rate_mode))
@@ -429,7 +449,7 @@ static void robot_apply_balance_law(void) {
             s_robot.pwm_base = 0;
             s_robot.v_control = bal_catalog[1];
             s_robot.theta_control = bal_catalog[2] * RAD_TO_DEG;
-        } else  {
+        } else {
             float pwm_l = BalanceTrim_Left(output[0], BALANCE_TRIM_LEFT_PWM, (float)MOTOR_MAX_PWM);
             s_robot.pwm_left = (int16_t)pwm_l;
             s_robot.pwm_right = (int16_t)output[1];
@@ -438,7 +458,7 @@ static void robot_apply_balance_law(void) {
             s_robot.theta_control = bal_catalog[2] * RAD_TO_DEG;
             Motor_SetDuty(s_robot.pwm_left, s_robot.pwm_right);
         }
-    } else  {
+    } else {
         Motor_Stop();
         s_robot.pwm_left = s_robot.pwm_right = 0;
         s_robot.v_control = s_robot.theta_control = s_robot.pwm_base = 0;
@@ -504,7 +524,7 @@ static void robot_emit_telemetry(void) {
         if (next == bal_tail) {
             if (bal_drops < 65535)
                 bal_drops++;
-        } else  {
+        } else {
             bal_queue[bal_head] = f;
             __DMB();
             bal_head = next;

@@ -26,7 +26,7 @@ void Motor_SetDuty(int16_t pwm_left, int16_t pwm_right) {
     } else  if (pwm_left < 0) {
         __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, MOTOR_MAX_PWM - (uint16_t)(-pwm_left));
         __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, MOTOR_MAX_PWM);
-    } else  {
+    } else {
         __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, MOTOR_MAX_PWM);
         __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, MOTOR_MAX_PWM);
     }
@@ -36,7 +36,7 @@ void Motor_SetDuty(int16_t pwm_left, int16_t pwm_right) {
     } else  if (pwm_right < 0) {
         __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, MOTOR_MAX_PWM - (uint16_t)(-pwm_right));
         __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_4, MOTOR_MAX_PWM);
-    } else  {
+    } else {
         __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_3, MOTOR_MAX_PWM);
         __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_4, MOTOR_MAX_PWM);
     }

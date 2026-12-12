@@ -117,11 +117,11 @@ int BalanceMotion8_Update(BalanceMotion *s, BalanceTurn *t, unsigned permission,
         if (s->turn_sharp) {
             base_rate = BALANCE_TURN_PURE_MAX;
             max_diag = BALANCE_TURN_PURE_MAX;
-        } else  {
+        } else {
             base_rate = BALANCE_TURN_PURE_RATE;
             max_diag = base_rate;
         }
-    } else  {
+    } else {
         base_rate = BALANCE_TURN_DIAGONAL_RATE;
         max_diag = s->turn_sharp ? (s->speed_preset == 2 ? BALANCE_TURN_MAX_DIAG_90 : s->speed_preset == 3 ? BALANCE_TURN_MAX_DIAG_50 : s->speed_preset ? BALANCE_TURN_MAX_DIAG_80 : BALANCE_TURN_MAX_DIAG_50) : base_rate;
     }

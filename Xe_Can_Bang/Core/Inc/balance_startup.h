@@ -17,7 +17,8 @@ static inline float BalanceStartup_Budget(uint8_t profile, float angle) {
 }
 static inline void BalanceStartup_Clear(BalanceStartup *s) {
     *s = (BalanceStartup) {
-        .budget = BALANCE_STOP_DISTANCE, .angle_limit = BALANCE_STOP_ANGLE
+        .budget = BALANCE_STOP_DISTANCE,
+        .angle_limit = BALANCE_STOP_ANGLE
     };
 }
 static inline void BalanceStartup_Begin(BalanceStartup *s, uint8_t profile, float pitch, uint32_t now) {

@@ -403,10 +403,10 @@ void receiveSTM32() {
                 }
                 stm32LineIdx = 0;
             }
-        } else  {
+        } else {
             if (stm32LineIdx < (STM32_LINE_MAX - 1)) {
                 stm32LineBuf[stm32LineIdx++] = c;
-            } else  {
+            } else {
                 stm32LineIdx = 0;
             }
         }

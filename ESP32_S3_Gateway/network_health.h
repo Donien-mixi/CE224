@@ -10,15 +10,24 @@ static uint32_t gatewayApConnect, gatewayApDisconnect, gatewayApStop, gatewayApR
 static char gatewayStopRecord[128] = {};
 static const char *gatewayResetText(uint32_t r) {
     switch (r) {
-        case ESP_RST_POWERON : return "power_on";
-        case ESP_RST_BROWNOUT : return "brownout";
-        case ESP_RST_PANIC : return "panic";
-        case ESP_RST_TASK_WDT : return "task_watchdog";
-        case ESP_RST_INT_WDT : return "interrupt_watchdog";
-        case ESP_RST_WDT : return "watchdog";
-        case ESP_RST_SW : return "software_restart";
-        case ESP_RST_EXT : return "external_reset";
-        default : return "other_reset";
+        case ESP_RST_POWERON:
+        return "power_on";
+        case ESP_RST_BROWNOUT:
+        return "brownout";
+        case ESP_RST_PANIC:
+        return "panic";
+        case ESP_RST_TASK_WDT:
+        return "task_watchdog";
+        case ESP_RST_INT_WDT:
+        return "interrupt_watchdog";
+        case ESP_RST_WDT:
+        return "watchdog";
+        case ESP_RST_SW:
+        return "software_restart";
+        case ESP_RST_EXT:
+        return "external_reset";
+        default:
+        return "other_reset";
     }
 }
 static void gatewayHealthBegin() {
@@ -61,10 +70,14 @@ static void gatewayPollClient() {
 }
 static const char *gatewayPhyText(uint8_t phy) {
     switch (phy) {
-        case 1 : return "11b";
-        case 2 : return "11g";
-        case 3 : return "11n";
-        default : return "none";
+        case 1:
+        return "11b";
+        case 2:
+        return "11g";
+        case 3:
+        return "11n";
+        default:
+        return "none";
     }
 }
 static void gatewayRecordStop(const char *record) {

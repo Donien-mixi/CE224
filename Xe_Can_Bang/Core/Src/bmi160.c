@@ -35,7 +35,7 @@ static bool BMI160_ReadTimed(uint8_t reg, uint8_t *buffer, uint16_t len, uint32_
     if (HAL_I2C_GetState(&hi2c1) != HAL_I2C_STATE_READY || __HAL_I2C_GET_FLAG(&hi2c1, I2C_FLAG_BUSY)) {
         last_error = 0x80000000U;
         result = HAL_BUSY;
-    } else  {
+    } else {
         result = HAL_I2C_Mem_Read(&hi2c1, s_bmi160_i2c_addr, reg, I2C_MEMADD_SIZE_8BIT, buffer, len, timeout);
         if (result == HAL_OK)
             return true;
@@ -140,7 +140,12 @@ bool BMI160_Read_All(BMI160_Data_t *data) {
     int16_t ay_raw = (int16_t)(((uint16_t)raw_buf[9] << 8) | raw_buf[8]);
     int16_t az_raw = (int16_t)(((uint16_t)raw_buf[11] << 8) | raw_buf[10]);
     s_last_raw = (BMI160_RawData_t) {
-        gx_raw, gy_raw, gz_raw, ax_raw, ay_raw, az_raw
+        gx_raw,
+        gy_raw,
+        gz_raw,
+        ax_raw,
+        ay_raw,
+        az_raw
     };
     data->gx = ((float)gx_raw * BMI160_GYRO_SCALE_2000DPS) - gyro_bias_x;
     data->gy = ((float)gy_raw * BMI160_GYRO_SCALE_2000DPS) - gyro_bias_y;
@@ -165,8 +170,10 @@ void BMI160_Calibrate_Gyro(uint16_t samples) {
             sum_x += (float)gx * BMI160_GYRO_SCALE_2000DPS;
             sum_y += (float)gy * BMI160_GYRO_SCALE_2000DPS;
             sum_z += (float)gz * BMI160_GYRO_SCALE_2000DPS;
-            float rates[3] =  {
-                gx * BMI160_GYRO_SCALE_2000DPS, gy * BMI160_GYRO_SCALE_2000DPS, gz * BMI160_GYRO_SCALE_2000DPS
+            float rates[3] = {
+                gx * BMI160_GYRO_SCALE_2000DPS,
+                gy * BMI160_GYRO_SCALE_2000DPS,
+                gz * BMI160_GYRO_SCALE_2000DPS
             };
             for (unsigned j = 0; j < 3; j++) {
                 sq[j] += rates[j] * rates[j];
@@ -178,8 +185,10 @@ void BMI160_Calibrate_Gyro(uint16_t samples) {
         HAL_Delay(10);
     }
     if (valid) {
-        float means[3] =  {
-            sum_x / valid, sum_y / valid, sum_z / valid
+        float means[3] = {
+            sum_x / valid,
+            sum_y / valid,
+            sum_z / valid
         };
         calibration_ok = valid == samples && samples >= 200 && !moved;
         for (unsigned j = 0; j < 3; j++) if (sq[j] / valid - means[j] * means[j] > .04f)

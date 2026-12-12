@@ -8,8 +8,11 @@ static inline int motion_cat_step_core(const float *in, float *s, float *out, fl
             v += CAT_A[i * CAT_N + j] * s[j];
         z[i] = v;
     }
-    float measurement[4] =  {
-        in[3] - CAT_PARAM[1] * s[CAT_N + 1], .5f * (in[4] + in[5]), in[1], in[2]
+    float measurement[4] = {
+        in[3] - CAT_PARAM[1] * s[CAT_N + 1],
+        .5f * (in[4] + in[5]),
+        in[1],
+        in[2]
     };
     for (int i = 0; i < 4; i++) {
         err[i] = measurement[i];
@@ -23,8 +26,11 @@ static inline int motion_cat_step_core(const float *in, float *s, float *out, fl
     }
     float theta0 = in[0] + .03f * in[1], theta = theta0 + CAT_PARAM[11] * (z[2] - theta0);
     float omega = in[1] + CAT_PARAM[11] * (z[3] - in[1]);
-    float x[4] =  {
-        in[3] + CAT_PARAM[1] * (theta - s[CAT_N + 1]), .5f * (in[4] + in[5]) + CAT_PARAM[1] * omega, theta, omega
+    float x[4] = {
+        in[3] + CAT_PARAM[1] * (theta - s[CAT_N + 1]),
+        .5f * (in[4] + in[5]) + CAT_PARAM[1] * omega,
+        theta,
+        omega
     };
     float request = 0;
     for (int i = 0; i < 4; i++)
@@ -57,8 +63,11 @@ static inline int motion_cat_step8_mode_core(const float *in, float *s, float *o
             v += CAT_A[i * CAT_N + j] * s[j];
         z[i] = v;
     }
-    float measurement[4] =  {
-        in[3] - CAT_PARAM[1] * s[CAT_N + 1], .5f * (in[4] + in[5]), in[1], in[2]
+    float measurement[4] = {
+        in[3] - CAT_PARAM[1] * s[CAT_N + 1],
+        .5f * (in[4] + in[5]),
+        in[1],
+        in[2]
     };
     for (int i = 0; i < 4; i++) {
         err[i] = measurement[i];
@@ -72,8 +81,11 @@ static inline int motion_cat_step8_mode_core(const float *in, float *s, float *o
     }
     float theta0 = in[0] + .03f * in[1], theta = theta0 + CAT_PARAM[11] * (z[2] - theta0);
     float omega = in[1] + CAT_PARAM[11] * (z[3] - in[1]);
-    float x[4] =  {
-        in[3] + CAT_PARAM[1] * (theta - s[CAT_N + 1]), .5f * (in[4] + in[5]) + CAT_PARAM[1] * omega, theta, omega
+    float x[4] = {
+        in[3] + CAT_PARAM[1] * (theta - s[CAT_N + 1]),
+        .5f * (in[4] + in[5]) + CAT_PARAM[1] * omega,
+        theta,
+        omega
     };
     float request = 0;
     for (int i = 0; i < 4; i++)
