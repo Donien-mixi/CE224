@@ -50,3 +50,4 @@ Hai board phải nạp cùng bản — gateway đối chiếu build ID với STM
 - Tài liệu thiết kế và báo cáo từng vòng được giữ ngoài repo (không đưa lên Git).
 - Hướng dẫn đấu dây: [`Huong_Dan_Di_Day_Toan_Bo_He_Thong.md`](Huong_Dan_Di_Day_Toan_Bo_He_Thong.md).
 - Mô phỏng: [`Simulation/README.md`](Simulation/README.md). Gateway: [`ESP32_S3_Gateway/README.md`](ESP32_S3_Gateway/README.md).
+- Tài liệu tham khảo LQR/observer: [TAI_LIEU_THAM_KHAO.md](TAI_LIEU_THAM_KHAO.md).
