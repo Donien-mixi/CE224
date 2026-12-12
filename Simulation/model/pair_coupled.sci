@@ -1,4 +1,4 @@
-pair_library=simulation_root+"tools/twip_pair_integrate.dll";
+pair_library=simulation_root+"current/twip_pair_integrate.dll";
 if ~c_link("twip_pair_integrate") then link(pair_library,"twip_pair_integrate","c");end
 function [y,pair,la,lg,lz,fsum]=pair_interval(y,pair,la,lg,lz,Ppacked,S,t,drive,old_drive)
  pulse=zeros(3,1);np=size(S.pulses,"*");if np>0 then pulse(1:np)=matrix(S.pulses,-1,1);end

@@ -1,5 +1,5 @@
 native_available=%f;
-native_path=simulation_root+"tools/twip_integrate.dll";
+native_path=simulation_root+"current/twip_integrate.dll";
 if isfile(native_path) then
  try
   if ~c_link("twip_integrate") then link(native_path,"twip_integrate","c");end

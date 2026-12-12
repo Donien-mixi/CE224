@@ -44,7 +44,7 @@ try
  copyfile(simulation_root+"model/robot_can_bang_pid_1.sce",out+"/inputs/model.sce");copyfile(simulation_root+"config/vehicle_baseline.sce",out+"/inputs/vehicle_baseline.sce");
  copyfile(simulation_root+"config/motor_supply.sce",out+"/inputs/motor_supply.sce");
  for current_file=["motion_native.c" "study_model.sci" "contact.sci" "pair_contact.c"]
-  copyfile(simulation_root+"current/"+current_file,out+"/inputs/SPEED2_"+current_file);
+  if isfile(simulation_root+"current/"+current_file) then copyfile(simulation_root+"current/"+current_file,out+"/inputs/SPEED2_"+current_file);end
  end
  exec(simulation_root+"current/contact.sci",-1);
  exec(simulation_root+"current/study_model.sci",-1);
