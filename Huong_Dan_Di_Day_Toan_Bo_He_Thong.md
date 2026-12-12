@@ -1,4 +1,4 @@
-> **Trạng thái:** bản hiện hành **STM32 RT39-CORNER + ESP32 NET39** (19/11/2026) — xem [README](README.md) và [HANDOFF](HANDOFF.md).
+> **Trạng thái:** bản hiện hành **STM32 RT47-SLIM + ESP32 NET47** — xem [README](README.md).
 
 > CẤU HÌNH ĐẤU DÂY ĐÃ XÁC NHẬN 03/11/2026: **motor trái đỏ(M1) → AOUT2, trắng(M2) → AOUT1**; motor phải đỏ → BOUT1, trắng → BOUT2. Encoder và PA8/PA9 không đảo. Bảng màu trái ngược trong ghi chép lịch sử không dùng để lắp lại xe.
 
@@ -10,10 +10,10 @@ Tài liệu ghi lại cấu hình kết nối của đồ án đang sử dụng,
 
 Firmware nguồn dùng để đối chiếu:
 
-- STM32: `BAL-20261119-R12-8DIR-RT39-CORNER`.
-- ESP32: `TWIP-WEB-20261119-BAL-R12-8DIR-RT39-CORNER-NET39`.
+- STM32: `BAL-20261121-R12-8DIR-RT47-SLIM`.
+- ESP32: `TWIP-WEB-20261121-BAL-R12-8DIR-RT47-SLIM-NET47`.
 
-Đây là phiên bản source trong repo; không dùng thông tin này để khẳng định hai bo trên xe đã được nạp RT34. Kiểm bằng banner log (`BINFO`) sau khi nạp. Xem thêm [HANDOFF.md](HANDOFF.md).
+Đây là phiên bản source trong repo; không dùng thông tin này để khẳng định hai bo trên xe đã được nạp đúng bản. Kiểm bằng banner log (`BINFO`) sau khi nạp.
 
 ## 1. Quy ước hướng và bố trí thực tế
 
@@ -243,13 +243,13 @@ Xe đang hoạt động ổn định không cần chạy lại quy trình này c
 
 ## 9. Phạm vi xác nhận và nguồn đối chiếu
 
-Các chân tín hiệu, timer, UART, tần số vòng điều khiển và cách đọc cảm biến đã được đối chiếu với mã nguồn. Bố trí tầng, vị trí driver, hướng WAGO và chiều bánh dựa trên thông tin người dùng đã chốt trong `HANDOFF.md`.
+Các chân tín hiệu, timer, UART, tần số vòng điều khiển và cách đọc cảm biến đã được đối chiếu với mã nguồn. Bố trí tầng, vị trí driver, hướng WAGO và chiều bánh dựa trên thông tin người dùng đã chốt.
 
 Bảng nguồn, hai hàng chân module, màu dây và cực motor kế thừa sơ đồ đi dây đã lưu. Chưa có kiểm tra trực tiếp từng dây bằng ảnh mới hoặc đo thông mạch trong lần cập nhật này. Những chi tiết phụ chưa được xác nhận riêng gồm thông số dòng/loại còi và sơ đồ nội bộ module driver. INT1 → PB2 đã được người dùng xác nhận còn cắm. Người dùng đã xác nhận còi hai chân (+ → PB12, − → GND), xe không lắp tụ bổ sung. Các ghi chú đó không yêu cầu thay cấu hình xe đang hoạt động ổn định.
 
 Nguồn trong project:
 
-- `HANDOFF.md`; `thông số chi tiết linh kiện.txt` cho bố trí, có ưu tiên thông tin đã chốt mới nhất trong HANDOFF.
+- `thông số chi tiết linh kiện.txt` cho bố trí linh kiện.
 - `thông số động cơ.txt` cho màu và chức năng dây motor/encoder.
 - `Xe_Can_Bang/Core/Src/tim.c`, `i2c.c`, `usart.c`, `gpio.c`, `motor.c`, `encoder.c`, `bmi160.c`, `robot_fsm.c`, `main.c`.
 - `ESP32_S3_Gateway/ESP32_S3_Gateway.ino` và `firmware_build.h`.

@@ -1,103 +1,52 @@
 # Xe hai bánh tự cân bằng (TWIP) — STM32F411 + BMI160 + ESP32-S3
 
-Đồ án điều khiển xe hai bánh tự cân bằng: STM32 giữ thăng bằng và chạy quỹ đạo ở 200 Hz, ESP32-S3
-làm gateway Wi-Fi có trang điều khiển và ghi log, Scilab mô phỏng lại đúng phần luật điều khiển
-đang nạp trên xe.
-
-**Bản phát hành hiện hành: STM32 `RT47-SLIM` + ESP32 `NET47` (21/11/2026)** — **hoàn tất dọn code, không
-đổi hành vi điều khiển** so với RT45 (tách nốt governor ra `.c`, xoá PID + 2 header chết + 6 test legacy): ba mức tốc độ **50 / 80 / 90 cm/s**, bù lệch bánh trái, cua
-**0,72 m/s** ở cả hai chiều, chống trôi khi đứng yên, xuất phát mượt, đổi hướng liên tục, không ngập
-ngừng khi phanh, không cắt motor khi bị giữ, **UART 921600, tự chọn/đổi kênh Wi-Fi, log mang theo chất
-lượng sóng, trần MAX 90 theo duty**.
-RT47 nạp bằng IDE từ source; **không còn gói nhị phân trong repo**. Muốn quay lui thì `git checkout <commit>`
-rồi Build/Upload lại.
-Trạng thái và việc còn mở: [`HANDOFF.md`](HANDOFF.md).
+Đồ án điều khiển xe hai bánh tự cân bằng: STM32 giữ thăng bằng và chạy quỹ đạo ở 200 Hz, ESP32-S3 làm
+gateway Wi-Fi có trang điều khiển và ghi log, Scilab mô phỏng lại đúng luật điều khiển đang nạp trên xe.
 
 ![Xe TWIP tại cuộc thi](Hardware/images/twip_car.jpg)
 
-*Xe hai bánh tự cân bằng TWIP hoàn thiện, tham gia cuộc thi đồ án.*
+## Bản đang chạy
 
-## 1. Kiến trúc
-
-| Khối | Nội dung |
+| Board | Build ID |
 |---|---|
-| STM32F411CEU6 | Vòng điều khiển 200 Hz (TIM4). BMI160 qua I2C, hai encoder GA25, PWM cho hai driver A4950. Luật lực R12 (14 trạng thái quan sát, K = 9.1508 / 6.1289 / 14.3279 / 1.1605) — **đóng băng**. Ba mức 0,50 / 0,80 / 0,90 m/s, 8 hướng. |
-| Lớp giám sát | `balance_startup` (dựng từ 60°), `balance_recovery` (REC1), `balance_governor` (dự phòng mô-men, **neo mốc chỉ khi bão hoà**, phanh nhả 0,85 m/s²), `balance_interlock` (trần tốc độ), `balance_motion` / `balance_turn` (quỹ đạo, mốc vị trí/hướng, **trần cua 0,87 − \|w\|·0,131 → 0,719 m/s**, **nhả mốc khi đứng yên**), `balance_trim` (**bù lệch bánh trái**). Không đổi gain/observer/phân bổ lực R12. |
-| ESP32-S3 | SoftAP `TWIP_RACER_S3` / `12345678`, HTTP :80, WebSocket :81, UART1 115200 (GPIO18/17). Trang `/ui/r12`, log 122 byte/khung, 40 cột, 50 Hz; TX WiFi 11 dBm; **chỉ ghi Flash khi xe đã dừng**. |
-| Scilab + GCC | Mô phỏng dùng **chính header C của firmware**; đường đặc tính bánh fit lại từ log xe thật (lệch 1–2 %). |
-| KiCad | Bo chuyển tiếp 160 × 65 mm, một mặt đồng B.Cu, 31 dây cầu. |
+| STM32F411CEU6 | `BAL-20261121-R12-8DIR-RT47-SLIM` |
+| ESP32-S3 | `TWIP-WEB-20261121-BAL-R12-8DIR-RT47-SLIM-NET47` |
 
-## 2. Firmware phát hành
+Hai board phải nạp cùng bản — gateway đối chiếu build ID với STM32, lệch là khoá điều khiển.
 
-| Bản | Board | Build ID | Tệp |
-|---|---|---|---|
-| **RT47-SLIM / NET47** (bản hiện hành) | STM32 | `BAL-20261121-R12-8DIR-RT47-SLIM` | nạp bằng IDE (Clean → Build → Run) |
-| | ESP32-S3 | `TWIP-WEB-20261121-BAL-R12-8DIR-RT47-SLIM-NET47` | nạp bằng Arduino IDE (Upload) |
-
-
-- Hash đầy đủ: `SHA256.json` trong từng thư mục; hash **20 tệp nguồn đã sinh ra binary**:
-  `SOURCE_SHA256.json` (RT45).
-- Hai board phải nạp cùng bản: gateway đối chiếu build ID với STM32, lệch là khoá điều khiển.
-- Cách nạp: STM32CubeIDE (**Clean** → **Build** → **Run**) và Arduino IDE (**Upload**). Quay lui:
-  `git checkout <commit>` rồi nạp lại.
-
-
-## 3. Cấu trúc repo
+## Cấu trúc repo
 
 | Thư mục | Nội dung |
 |---|---|
-| `Xe_Can_Bang/` | Project STM32CubeIDE. Luật điều khiển và giám sát ở `Core/Inc/balance_*.h`, FSM và vòng 200 Hz ở `Core/Src/robot_fsm.c`. |
-| `ESP32_S3_Gateway/` | Sketch Arduino + trang web (`dashboard_html.h`), giao thức UART, phiên điều khiển, log RAM/Flash. |
-| `Simulation/` | Mô hình Scilab, harness native dùng chung header firmware, bộ 36 ca kiểm tra, cấu hình plant. Harness chạy mô phỏng ở `Simulation/tools/run_governor_sim.cjs`. |
-| `Hardware/` | Thiết kế KiCad: `TWIP_Mainboard.kicad_sch` (+ `_Trang2`), `.kicad_pcb`, `.kicad_pro`, `TWIP_Modules.kicad_sym`, thư viện footprint `TWIP_Carrier.pretty`. Ảnh xe ở `Hardware/images/`. |
-| *(không còn)* | Gói nhị phân đã xoá; firmware nạp bằng IDE, bản cũ nằm trong git history. |
+| `Xe_Can_Bang/` | Project STM32CubeIDE: luật lực R12 ở `Core/Inc/phase1_catalog_*`, thông số chỉnh được ở `Core/Inc/tuning.h`, vòng 200 Hz ở `Core/Src/robot_fsm.c` |
+| `ESP32_S3_Gateway/` | Sketch Arduino: Wi-Fi AP, trang điều khiển, giao thức UART, ghi log |
+| `Simulation/` | Mô phỏng Scilab, dùng chính header firmware; 9 kernel native đã build sẵn |
+| `Hardware/` | Thiết kế KiCad: schematic 2 trang, PCB, thư viện footprint, ảnh xe |
 
-> Tài liệu thiết kế (`Docs/`) và bộ 39 host test + công cụ (`tools/`) **chỉ giữ trên máy, không đưa
-> lên repo** — đã thêm vào `.gitignore`.
+## Cách nạp — 3 bước bấm
 
-## 4. Chạy nhanh
-
-```powershell
-# Mô phỏng native: 12 ca tốc độ / 12 ca biên / 12 ca khởi hành 50 cm/s, mỗi ca 20 s
-node Simulation/tools/run_governor_sim.cjs --stress
-node Simulation/tools/run_governor_sim.cjs --stress --edge
-node Simulation/tools/run_governor_sim.cjs --stress --launch --launch50
-```
-
-- **STM32:** mở `Xe_Can_Bang/` bằng STM32CubeIDE → Build → Run (ST-LINK), hoặc nạp thẳng `.hex`.
-- **ESP32:** mở `ESP32_S3_Gateway/ESP32_S3_Gateway.ino` bằng Arduino IDE (board ESP32S3 Dev Module,
-  Flash 16 MB, partition 3 MB APP/9.9 MB FATFS, PSRAM OPI, USB CDC on boot) → Upload.
-- **Scilab:** chạy `Simulation/build_native.ps1` rồi Execute `robot_can_bang_pid_1.sce` ở gốc repo.
-
-## 5. Đã kiểm chứng
-
-| Hạng mục | Kết quả | Điều kiện |
+| Bước | Bấm gì | Mở file/thư mục |
 |---|---|---|
-| Host test | **39/39 pass** | Node.js 24, GCC (msys2); mỗi test tự biên dịch phần C tương ứng. Bộ test nằm trong `tools/`, chỉ có trên máy |
-| Mô phỏng native | **36/36 ca đủ 20/20 s** khi chọn mức ≤ 80 (12 stress80 + 12 edge + 12 launch); **35/36** khi chạy MAX 90 | Ca còn lại là pin 11,2 V — đúng vùng bị cấm với mức 90; chạy lại sau RT39, số liệu trùng RT38 |
-| Log xe thật | RT36: 154 s. RT38: 84 s. RT39: **8 log, 1 100 s** (3 lần ngã ở 90, 1 lần cắt motor khi bị giữ) → cơ sở của RT40. RT40 **chưa có log**; RT41 có log 50 s (đường lệnh ổn định, không lần nào >150 ms khi đang có lệnh); RT42 có log 148 s tại nhà (đường lệnh đạt p95 27 ms; 2 lần ngã ở MAX 90 → RT43 sửa); RT43 chưa có log | Pack 11,7 V; xem báo cáo RT36, RT37 (giữ ngoài repo) |
-| Nguồn ↔ binary | 13/13 tệp khớp `SOURCE_SHA256.json` | Hash tính lại tại máy này, 18/11/2026 |
+| STM32 | STM32CubeIDE → **Clean → Build → Run** | `Xe_Can_Bang/` |
+| ESP32-S3 | Arduino IDE → **Upload** (ESP32S3 Dev Module, Flash 16 MB, 3 MB APP/9.9 MB FATFS, PSRAM OPI, USB CDC on boot) | `ESP32_S3_Gateway/ESP32_S3_Gateway.ino` |
+| Mô phỏng | Scilab → **Execute** | `robot_can_bang_pid_1.sce` ở gốc repo |
 
-## 6. Giới hạn đã biết
+## Thông số chính
 
-- **Trần tốc độ thực ~0,96 m/s** (đo tại 11,7 V). Mức 0,90 chỉ dùng khi pin **≥ 12,0 V**; dưới
-  ~11,9 V governor sẽ ghìm. Muốn nhanh hơn phải lên **4S** hoặc đổi motor/giảm tốc.
-- **Cua ở MAX 90 tự hạ về ~0,75 m/s** (trần cua RT36) — cố ý, để bánh ngoài còn dư và hai chiều
-  cua đối xứng; chạy thẳng vẫn 0,90 m/s.
-- Bù lệch bánh trái (110 PWM) cân mô-men nhưng không làm bánh trái khoẻ thêm; cua trái vẫn ngả
-  nhiều hơn cua phải (phần cơ khí).
-- Buông ga/đảo chiều đột ngột ở 0,85–0,90 m/s có thể làm xe ngã — cần giảm tốc trước khi đảo chiều.
-- Firmware không có watchdog độc lập: nếu MCU treo, TIM1 giữ duty cuối.
-- Mô hình mô phỏng chưa có trượt bánh, tụt áp theo tải và tư thế trung tính +1,5°.
+- Luật lực R12: observer 14 trạng thái, `K = 9,1508 / 6,1289 / 14,3279 / 1,1605` — **đóng băng**.
+- Bốn mức tốc độ: **50 / 80 / 90 / 30 cm/s**; 8 hướng (tiến, lùi, quay, chéo).
+- Cổng ARM ±60°; REC1 (50° / 1,2 m/s / 1 m / 4 s); governor dự phòng mô-men.
+- Khung telemetry 122 byte, 40 cột, 50 Hz; UART STM32 ↔ ESP32 921600 8N1.
 
-## 7. Tài liệu
+## Giới hạn đã biết
 
-- [`HANDOFF.md`](HANDOFF.md) — trạng thái, quy tắc vận hành, việc còn mở.
-- [`Huong_Dan_Di_Day_Toan_Bo_He_Thong.md`](Huong_Dan_Di_Day_Toan_Bo_He_Thong.md) — đấu dây toàn bộ hệ thống.
-- [`Simulation/README.md`](Simulation/README.md) — hướng dẫn chạy mô phỏng.
-- **Tài liệu thiết kế và báo cáo từng vòng RT22 → RT47 chỉ giữ trên máy, không nằm trong repo**:
-  tổng quan đồ án, luật điều khiển, thông số xe, bảng mã lỗi, cách nạp bằng IDE, roadmap và báo cáo
-  các vòng. Muốn đưa lên thì bỏ `/Docs/` khỏi `.gitignore` rồi `git add Docs`.
+- Trần tốc độ thực ~0,96 m/s (đo ở pack 11,7 V). Mức 0,90 chỉ dùng khi pin **≥ 12,0 V**.
+- Cua ở mức 90 tự hạ về ~0,75 m/s (cố ý, để bánh ngoài còn dư).
+- Firmware không có watchdog độc lập: MCU treo thì TIM1 giữ duty cuối.
+- Mô phỏng là plant phẳng: chưa có trượt bánh, tụt áp theo tải, tư thế trung tính +1,5°.
 
-**Lịch sử phát triển** (RT7 → RT21, các bản nạp cũ, log thô và phân tích từng vòng) nằm trong **git
-history** của repo, không giữ trong cây làm việc để repo gọn cho báo cáo.
+## Ghi chú
+
+- Tài liệu thiết kế và báo cáo từng vòng được giữ ngoài repo (không đưa lên Git).
+- Hướng dẫn đấu dây: [`Huong_Dan_Di_Day_Toan_Bo_He_Thong.md`](Huong_Dan_Di_Day_Toan_Bo_He_Thong.md).
+- Mô phỏng: [`Simulation/README.md`](Simulation/README.md). Gateway: [`ESP32_S3_Gateway/README.md`](ESP32_S3_Gateway/README.md).
