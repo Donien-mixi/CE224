@@ -13,17 +13,18 @@ typedef struct __attribute__((packed)) {
     uint8_t controller;
     uint8_t capture;
     float distance_limit;
-    float x_ref,v_ref;
+    float x_ref, v_ref;
     uint32_t drive_epoch;
     uint16_t motion_flags;
     int16_t drive_direction;
-    float psi_ref,w_ref;
+    float psi_ref, w_ref;
     int16_t turn_direction;
-    uint32_t drive_sequence,drive_rx_ms;
+    uint32_t drive_sequence, drive_rx_ms;
     uint16_t crc;
-} BalanceFrame;
+}
+BalanceFrame;
 #ifdef __cplusplus
-static_assert(sizeof(BalanceFrame)==122,"balance wire layout");
+static_assert(sizeof(BalanceFrame) == 122, "balance wire layout");
 #else
-_Static_assert(sizeof(BalanceFrame)==122,"balance wire layout");
+_Static_assert(sizeof(BalanceFrame) == 122, "balance wire layout");
 #endif

@@ -11,10 +11,10 @@ extern "C" {
 #define COMP_FILTER_ALPHA_R12 0.998f
 #define PITCH_ACC_SIGN      (-1.0f)
 #define PITCH_GYRO_SIGN     (1.0f)
-void Filter_Init(float initial_angle);
-float Filter_CalibratedRawPitch(float raw_x, float raw_z);
-float Filter_Complementary_Update(float gyro_rate, float acc_x, float acc_z, float dt);
-float Filter_GetAngle(void);
+    void Filter_Init(float initial_angle);
+    float Filter_CalibratedRawPitch(float raw_x, float raw_z);
+    float Filter_Complementary_Update(float gyro_rate, float acc_x, float acc_z, float dt);
+    float Filter_GetAngle(void);
 #ifdef __cplusplus
 }
 #endif
