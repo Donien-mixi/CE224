@@ -28,11 +28,6 @@ static void setupNetworkRoutes(){
  };
  server.on("/network-status",HTTP_GET,[status](){status(false);});
  server.on("/network-log",HTTP_GET,[status](){status(true);});
- /* doi kenh AP khi xe dang KHONG can bang.
-  * Ly do: kenh chon luc khoi dong co the sai vai phut sau (hang xom bat AP moi,
-  * hoac ban do den noi khac). Doi kenh lam client mat ket noi ~1-2s nen CHI cho
-  * phep khi motor dang dung (khong co khung balance moi, hoac state khong phai3/7),
-  * va khong trong luc dang tai log. */
  server.on("/network-channel",HTTP_POST,[](){
   bool busy;
   xSemaphoreTake(captureMutex,portMAX_DELAY);
@@ -58,7 +53,6 @@ static void setupNetworkRoutes(){
    (unsigned)before,(unsigned)gatewayApChannel,changed?"true":"false",found,cost[0],cost[1],cost[2]);
   server.sendHeader("Cache-Control","no-store");server.send(200,"application/json",b);
  });
-
  server.on("/balance-archives",HTTP_GET,[](){
   if(!archiveMounted||!archiveMutex||!archiveBuffer){server.send(503,"application/json","{\"files\":[]}");return;}
   if(xSemaphoreTake(archiveMutex,0)!=pdTRUE){server.send(503,"application/json","{\"files\":[]}");return;}
@@ -85,7 +79,6 @@ static void setupNetworkRoutes(){
   header+="# gateway_at_export_boot="+String(gatewayBootId)+" reset="+String(gatewayResetText(gatewayResetReason))+"\n";
   header+="# Frames122;50Hz; controller R12 RT4. New BINFO per batch is authoritative for its following rows. Tail after last good CRC is omitted. Flash checkpoint is best effort; final unflushed samples may be missing.\n";
   header+="seq,t_ms,dt_us,execution_us,state,ready,fault,pwm_l,pwm_r,ticks_l,ticks_r,gx_raw,gy_raw,gz_raw,ax_raw,ay_raw,az_raw,pitch_deg,gyroY_corrected_dps,v_l_mps,v_r_mps,x_encoder_m,control_v_mps,control_theta_deg,control_pwm,control_integral,stm32_drops,controller,control_phase,distance_limit_m,x_ref_m,v_ref_mps,drive_epoch,motion_flags,drive_direction,psi_ref_rad,w_ref_radps,turn_direction,drive_sequence,drive_rx_ms\n";
-  // Two deterministic passes guarantee Content-Length even for a torn tail.
   uint32_t rows=0;size_t size=header.length();bool valid=true;
   char row[520],meta[512],footer[100];
   for(int pass=0;pass<2;pass++){

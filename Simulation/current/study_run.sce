@@ -26,7 +26,6 @@ try
  mprintf("ACTUAL CATALOG override after legacy declaration: VM %.2fV, bridge %.2fohm, Fmax %.6fN, Tstat pair %.6fNm, Tkin pair %.6fNm. Torque/tau are not measured.\n",motor_vm_reference,motor_bridge_r_nominal,nominal.Fmax,nominal.Tstat,nominal.Tkin);
  csvWrite(catalog,out+"/catalog_parameters.csv");csvWrite([track Iz nominal.Fstall nominal.Fmax nominal.Tstat nominal.Tkin],out+"/nominal.csv");
  offsets=-pair_no_load_curve(:,2)./pair_no_load_curve(:,1);fric=[offsets(1) offsets(3) offsets(2) offsets(4)]/mean(offsets);
- // qx,qv,qtheta,qomega,R,design_tau,design_delay,Qforce,Racc_deg; type0=old candidate,type1=observer.
  settings=[200 1 150 .1 5 .006 3 .01 .5 1;200 1 150 .1 5 .006 4 .01 .5 1; ..
            200 1 150 .1 5 .006 4 .001 1.5 1;200 1 150 .1 5 .006 4 .01 .5 0];
  if isdef("motor_settings") then settings=motor_settings;end

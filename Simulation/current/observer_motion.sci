@@ -1,5 +1,3 @@
-// Discrete observer with actuator, accelerometer specific-force and sensor lag.
-// Inputs are realisable IMU/encoder data and previous command, never plant truth.
 function c=observer_design(P,Btrack,Iz,q,R,tau,delay_ticks,force_noise,acc_noise_deg)
  c=literature_design(P,Btrack,Iz,q,R,.998,0,1,1);
  M=[P.Meq+P.m,P.m*P.l;P.m*P.l,P.I+P.m*P.l^2];
@@ -10,7 +8,6 @@ function c=observer_design(P,Btrack,Iz,q,R,tau,delay_ticks,force_noise,acc_noise
  [c.K5,c.control_radius,c.riccati_residual]=catalog_lqr(Ad,Bd,[q 0],R);
  z4=expm([c.A c.B;zeros(1,5)]*.005);
  [c.K,c.radius,c.riccati_residual4]=catalog_lqr(z4(1:4,1:4),z4(1:4,5),q,R);
- // Calibrated accel measures gravity AND translation/rotation acceleration.
  ha=[0 0 1-(grav(1)+P.zimu*grav(2))/P.g 0 -(force(1)+P.zimu*force(2))/P.g];
  gain=1.03912069574;ha=ha*gain;c.angle_gain=gain;
  ac=zeros(8,8);ac(1:5,1:5)=A5;bc=zeros(8,1);bc(1:5)=B5;
@@ -40,7 +37,6 @@ function c=observer_design(P,Btrack,Iz,q,R,tau,delay_ticks,force_noise,acc_noise
  c.yawKp=Iz*64;c.yawKd=Iz*12.8;c.yawKi=Iz*10;c.yawCap=.08;c.yawIcap=.04;
 endfunction
 function [K,radius,residual]=catalog_lqr(A,B,q,R)
- // Same physical objective, scaled coordinates to avoid mixed-unit conditioning.
  n=size(A,1);scale=[.1 .1 .1 1 1];D=diag(scale(1:n));aa=D\A*D;bb=D\B;
  Q=D'*diag(q)*D;[kk,xx]=lqr(syslin("d",aa,bb,eye(n,n),zeros(n,1)),Q,R);K=kk/D;
  err=aa'*xx*aa-xx-(aa'*xx*bb)*((R+bb'*xx*bb)\(bb'*xx*aa))+Q;

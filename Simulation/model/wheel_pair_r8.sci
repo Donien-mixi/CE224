@@ -1,5 +1,3 @@
-// Same integer PWM rule as the proposed firmware. state=[filteredRate;lastCorrection].
-// Positive delta=right distance-left distance. Preserve L+R EXACTLY.
 function [left,right,state,ff]=wheel_pair_r8(left,right,delta,rate,state,cfg)
     state(1)=cfg(3)*state(1)+(1-cfg(3))*rate;
     ff=0;

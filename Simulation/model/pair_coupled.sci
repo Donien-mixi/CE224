@@ -1,7 +1,3 @@
-// DIAGNOSTIC: separately actuated pitch/yaw approximation, no roll or slip.
-// c=[track,Iyaw_effective,yaw_visc,forceGainL,forceGainR,frictionL,frictionR,
-//    torqueTauL,torqueTauR,frictionChangeTime,multiplierL,multiplierR].
-// Track and Iyaw remain geometry assumptions; loaded gains/friction are NOT identified.
 pair_library=simulation_root+"tools/twip_pair_integrate.dll";
 if ~c_link("twip_pair_integrate") then link(pair_library,"twip_pair_integrate","c");end
 function [y,pair,la,lg,lz,fsum]=pair_interval(y,pair,la,lg,lz,Ppacked,S,t,drive,old_drive)
@@ -12,7 +8,6 @@ function [y,pair,la,lg,lz,fsum]=pair_interval(y,pair,la,lg,lz,Ppacked,S,t,drive,
  y=result(1:5);pair=result(6:9);la=result(10:11);lg=result(12);lz=result(13);fsum=result(14);
 endfunction
 function [left,right,state,limit]=pair_heading(left,right,delta,rate,pitch,gyro,target,speed,t,state,policy)
- // state=[filteredRate,correction,quietTime,extraCap,error2,gyro2].
  state(1)=.95*state(1)+.05*rate;limit=8;
  if policy==1 then
   ff=0;amp=(abs(left)+abs(right))/2;

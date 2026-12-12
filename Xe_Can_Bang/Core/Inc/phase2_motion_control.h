@@ -1,6 +1,5 @@
 #pragma once
 #include "phase1_catalog_control.h"
-/* Original R12 observer, allocation and yaw; reference affects force request only. */
 static inline int motion_cat_step_core(const float *in,float *s,float *out,float x_ref,float v_ref){
  float z[CAT_N],err[4];
  for(int i=0;i<CAT_N;i++){
@@ -29,7 +28,6 @@ static inline int motion_cat_step(const float *in,float *s,float *out,float x_re
  if(x_ref==0.0f&&v_ref==0.0f)return cat_step(in,s,out);
  return motion_cat_step_core(in,s,out,x_ref,v_ref);
 }
-
 static inline int motion_cat_step8_mode_core(const float *in,float *s,float *out,float x_ref,float v_ref,float psi_ref,float w_ref,unsigned yaw_mode){
  float z[CAT_N],err[4];
  for(int i=0;i<CAT_N;i++){
@@ -45,8 +43,6 @@ static inline int motion_cat_step8_mode_core(const float *in,float *s,float *out
  request-=CAT_K[0]*x_ref+CAT_K[1]*v_ref;
  float desired=cat_clip(request,CAT_PARAM[4]);
  float psi=yaw_mode?0:in[6]/CAT_PARAM[0]-psi_ref,rate=(in[5]-in[4])/CAT_PARAM[0]-w_ref;
- /* Rate PI during a held gesture compensates directional load without storing
-  * heading debt. Braking drops that gesture's integral; quiet hold uses R12. */
  if(yaw_mode==2U)s[CAT_N]=0;
  float integral_error=yaw_mode==1U?rate:psi;
  float ci=cat_clip(s[CAT_N]+CAT_PARAM[7]*integral_error*.005f,CAT_PARAM[8]);

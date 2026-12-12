@@ -1,22 +1,17 @@
 #pragma once
 #include "drive8_protocol.h"
-
-// Main-loop only: HTTP handlers and WebSocket callbacks share this session state.
-// UART capture fields are read under captureMutex; no UART protocol changes.
 static uint32_t controlTokens[WEBSOCKETS_SERVER_CLIENT_MAX]={};
 static uint32_t controlPings[WEBSOCKETS_SERVER_CLIENT_MAX]={};
 static uint32_t controlGeneration=0;
 static uint32_t controlDriveEpoch=0,controlMoveSequence=0;
-// Reject a delayed HTTP motor request if any STOP arrived since it was created.
 static uint32_t controlRevision=0;
 static int controlOwner=-1;
 static uint32_t controlClaimUntil=0;
-static bool controlStopLatched=false;  
+static bool controlStopLatched=false;
 static const unsigned CONTROL_STOP_CAPACITY=32;
 static char controlStops[CONTROL_STOP_CAPACITY][128]={};
 static unsigned controlStopCount=0,controlStopOverflow=0;
 static char controlLastStop[32]="none";
-
 static bool controlIdentity(long client,long token) {
   return client>=0 && client<WEBSOCKETS_SERVER_CLIENT_MAX && token>0 &&
     controlTokens[client]==(uint32_t)token;
@@ -31,11 +26,6 @@ static void controlClaim(long client) {
   strcpy(controlLastStop,"none");
   controlDriveEpoch=controlDriveEpoch%1000000000U+1U;controlMoveSequence=0;
 }
-/* Reconnect policy: the vehicle may already be balancing with nobody at the
- * wheel. A new page takes the free seat WITHOUT bumping the epoch, because the
- * STM32 only accepts the epoch it received at ARM. Sequence numbering continues
- * from the last packet the STM32 acknowledged. A genuinely live owner (recent
- * heartbeat) keeps the wheel. */
 static void controlAdoptIfFree(uint8_t client) {
   if (client>=WEBSOCKETS_SERVER_CLIENT_MAX) return;
   if (controlOwner>=0 && controlOwner<WEBSOCKETS_SERVER_CLIENT_MAX &&
@@ -55,8 +45,6 @@ static void controlAdoptIfFree(uint8_t client) {
 static void controlStop(const char *source) {
   controlRevision=(controlRevision%2000000000u)+1;
   controlDriveEpoch=controlDriveEpoch%1000000000U+1U;controlMoveSequence=0;
-  // The first gateway STOP per arm/pulse is retained; duplicate WS+HTTP STOP
-  // still brakes, but cannot replace the original reason in the log.
   if(!controlStopLatched) {
     controlStopLatched=true;
     snprintf(controlLastStop,sizeof(controlLastStop),"%s",source);
@@ -76,7 +64,6 @@ static void controlStop(const char *source) {
 }
 static void controlConnected(uint8_t client) {
   if(client>=WEBSOCKETS_SERVER_CLIENT_MAX)return;
-  // Slot reuse receives a new generation; an old HTTP page cannot claim it.
   controlGeneration=(controlGeneration%2000000000u)+1;
   controlTokens[client]=controlGeneration;controlPings[client]=millis()-1000;
   char hello[80];snprintf(hello,sizeof(hello),"{\"session\":%u,\"token\":%lu}",
@@ -85,9 +72,6 @@ static void controlConnected(uint8_t client) {
 }
 static void controlDisconnected(uint8_t client) {
   if(client>=WEBSOCKETS_SERVER_CLIENT_MAX)return;
-  /* Closing the page must not stop a balancing vehicle. The seat is freed so the
-   * next page can adopt the running session; the 350 ms move lease already
-   * brakes any held command. Only an explicit STOP cuts the motor. */
   if(controlOwner==client) controlOwner=-1;
   controlTokens[client]=0;
 }
@@ -95,7 +79,6 @@ static bool controlMessage(uint8_t client,const String &command) {
   if(client>=WEBSOCKETS_SERVER_CLIENT_MAX || !controlTokens[client])return false;
   if(command=="$PING*") {
     controlPings[client]=millis();
-    // An observer must not mask loss of the controlling page's heartbeat.
     return controlOwner==-1 || controlOwner==client;
   }
   if(command=="$STOP*") {controlStop("stop_button_ws");return false;}
@@ -116,9 +99,6 @@ static bool controlMessage(uint8_t client,const String &command) {
     controlMoveSequence=p.sequence;return true;
   }
   if(command=="$BACKGROUND*" || command=="$LEAVE*") {
-    /* Leaving or hiding the page keeps the vehicle balancing and keeps the seat
-     * for this page, so returning to the tab can drive again with the same epoch.
-     * A held command is released by the page before sending this. */
     controlConnected(client);
     return false;
   }
@@ -129,7 +109,6 @@ static bool controlMessage(uint8_t client,const String &command) {
     if(!stopped)return false;
     if(command=="$DIAG*")controlClaim(client);
     return true;
-  }  
-  // ARM/PULSE require the checked HTTP operation path.
+  }
   return command=="$CMD,0.00,0.0*" && controlOwner==client;
-}  
+}

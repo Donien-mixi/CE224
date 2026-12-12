@@ -1,6 +1,3 @@
-// Parameter snapshot for sharing source without the private measurement campaign.
-// Derived from the project's 2026-10-10 measurements. Not a new calibration.
-// Loaded force/friction/torque response and yaw remain unvalidated.
 co_log=%f;co_log_tinh=%f;log_gyro_std=0;log_day_du=%f;
 co_measurement_plan=%t;co_faces_retry=%t;co_motor_bench=%t;
 ten_log="shared_baseline";calibration_da_xac_thuc=%f;plant_da_xac_thuc=%f;

@@ -2,8 +2,6 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>
-/* Append-only, independently CRC checked batches. A torn last batch is never
- * exported as valid samples. Mount/filesystem survival still depends on power. */
 static const uint32_t JOURNAL_MAGIC=0x314e5754U,CHUNK_MAGIC=0x31435754U;
 static const unsigned JOURNAL_BATCH=50;
 struct __attribute__((packed)) JournalHeader {

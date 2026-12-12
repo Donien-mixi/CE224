@@ -1,9 +1,5 @@
 #pragma once
 #include <stdint.h>
-/* Little endian IEEE754 float; CRC16 CCITT FFFF over all except crc.
- * Decimated at 50Hz from 200Hz control. IMU ODR100Hz (not synchronised).
- * PWM is the output of this cycle; raw sensors and ticks precede that output.
- * ticks_r is the original hardware sign, before direction correction. */
 typedef struct __attribute__((packed)) {
     uint16_t sync;
     uint32_t sequence, t_ms;
@@ -14,16 +10,16 @@ typedef struct __attribute__((packed)) {
     float pitch, gyro, v_l, v_r, x, v_cmd, theta_cmd, pwm_base, integral;
     uint16_t fault, dropped;
     uint8_t state, ready;
-    uint8_t controller; // luôn 12 (R12, sync 0x60a5); không suy ra từ PWM
-    uint8_t capture; // phase:0 normal,1 startup,2 disturbance recovery; 122-byte motion layout
-    float distance_limit; // allocated once on ARM, hard ceiling1m
+    uint8_t controller;
+    uint8_t capture;
+    float distance_limit;
     float x_ref,v_ref;
     uint32_t drive_epoch;
     uint16_t motion_flags;
     int16_t drive_direction;
     float psi_ref,w_ref;
     int16_t turn_direction;
-    uint32_t drive_sequence,drive_rx_ms; // actual STM32 command acknowledgment
+    uint32_t drive_sequence,drive_rx_ms;
     uint16_t crc;
 } BalanceFrame;
 #ifdef __cplusplus

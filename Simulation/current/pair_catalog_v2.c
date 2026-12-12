@@ -1,8 +1,3 @@
-/* Experimental fork: directional running-friction ratios; original kernel unchanged. */
-/* Diagnostic pitch + yaw approximation. No roll/slip/contact identification.
- * Separate forces/back-EMF/stiction expose coupling hidden by mean PWM.
- * Endpoint implicit integration; exact two-variable bounded friction solve.
- * Indices of p match native_parameters; c is documented in pair_coupled.sci. */
 #include <math.h>
 #define API __declspec(dllexport)
 static double cap(double a,double b){return fmax(-b,fmin(b,a));}
@@ -71,7 +66,6 @@ API void twip_pair_catalog_v2(double*state,double*p,double*s,double*c,double*u,d
    double th=.5*(y[2]+prev[2]),w=.5*(y[3]+prev[3]),yawrate=.5*(y[6]+prev[6]);
    double co=cos(th),sn=sin(th),a=(y[1]-prev[1])/dt,aw=(y[3]-prev[3])/dt,az=(y[6]-prev[6])/dt;
    double xi=p[27]*co+p[28]*sn,zi=p[28]*co-p[27]*sn;
-   /* BMI160 is ~10mm off the longitudinal center plane; assumed rigid mount. */
    double aix=a+zi*aw-xi*w*w-xi*yawrate*yawrate-.010*az,aiz=-xi*aw-zi*w*w;
    double raw0=-s[6]*(co*aix-sn*(aiz+p[5])),raw1=sn*aix+co*(aiz+p[5]);
    double ba=exp(-2*3.141592653589793*s[4]*dt),bg=exp(-2*3.141592653589793*s[5]*dt);

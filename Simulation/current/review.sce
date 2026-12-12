@@ -1,4 +1,3 @@
-// Interactive SPEED2 review; no flashing and no quit.
 here=get_absolute_file_path("review.sce");root=here+"../";
 exec(root+"current/cases.sce",-1);
 [loaded,library]=c_link("twip_motion_reference");if loaded then ulink(library);end

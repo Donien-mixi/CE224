@@ -3,7 +3,6 @@
 #include <stdbool.h>
 #include <math.h>
 #include "balance_profile.h"
-/* Supervisor only: never changes frozen R12 force/observer/heading law. */
 typedef struct {
     float initial_angle, budget, angle_limit;
     uint32_t started_ms;

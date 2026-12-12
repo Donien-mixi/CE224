@@ -1,20 +1,4 @@
-// =====================================================================
-// ROBOT HAI BANH CAN BANG - KHUNG THEO "thông số chi tiết linh kiện.txt"
-// Cap nhat kich thuoc/toa do trong "thông số cần thiết 1.txt" (09/10/2026).
-// Execute trong SciNotes. x: tien/lui 80mm; y: trai/phai 200mm; z: len.
-// Goc tai truc banh; theta>0 nga ve +x. Mo hinh pitch phang, than cung,
-// lan khong truot; mac dinh pitch, co nhanh yaw hai banh tuy chon; chua co roll.
-// Khoi luong do 888g; +94g o hai motor theo user; PWM bu theo profile.
-// Latest: 56 jobs10/10; per-wheel encoder, four no-load speed curves and noise.
-// Jobs8..12 ruler references confirmed; local installed-angle error modeled.
-// Repeated jobs2..7: provisional positive XYZ scale/bias; motion flags remain.
-// Conditional calibrated profile is tested, not approved; loaded torque unverified.
-// 12/10: optional separate-wheel pitch/yaw diagnostic in pair_coupled.sci.
-// Requires explicit acknowledgement; force/friction/slip are NOT identified.
-// A4950 tren breadboard tang2; cao do mica DO SUA 08/10 uu tien hon cot danh nghia55mm.
-// Khong tu tang torque/giam tau de lam PID dat; khong in ket luan dat gia.
-// =====================================================================
-funcprot(0); // Giu console de doi chieu cac lan tuning.
+funcprot(0);
 if ~isdef("export_png") then export_png=%t; end
 if ~isdef("animate") then animate=%f; end
 if ~isdef("do_plot") then do_plot=%t; end
@@ -25,13 +9,9 @@ else
     exec(simulation_root+"scripts/new_run.sci",-1);
     out_dir=simulation_new_run(simulation_root,"direct_model");
 end
-// chi_khai_bao cho phep kiem tra khai bao/ham, khong quet PID/ve do thi.
 if ~isdef("chi_khai_bao") then chi_khai_bao=%f; end
-// Dat lai khi Execute lan sau; khong de co kiem tra cu lam bo qua mo phong.
 kiem_tra_khai_bao=chi_khai_bao; chi_khai_bao=%f;
-deg=%pi/180; // rad tren mot do; rad -> do: chia deg
-// Log closed-loop 20 Hz: filtered angles/speeds, NOT hardware identification.
-// Team entry point uses a parameter snapshot, never requires private test logs.
+deg=%pi/180;
 team_mode=%f;if isdef("simulation_team_mode") then team_mode=simulation_team_mode;end
 if team_mode then
     exec(simulation_root+"config/vehicle_baseline.sce",-1);
@@ -51,7 +31,6 @@ if co_log then
     mprintf("KHONG coi gyro std la nhieu tinh; KHONG fit torque/tau/dau IMU tu log closed-loop 20Hz.\n");
     mprintf("V lam tron 0.01m/s: sai so tich phan worst-case +/-%.3fm. Vi tri that CHUA XAC NHAN.\n",.005*log_t($));
 end
-// Prefer latest capture; keep the previous capture only as a fallback.
 data_root=simulation_root+"data/processed/";
 raw_root=simulation_root+"data/raw/";
 hardware_file=data_root+"hardware_20261008_numeric.csv";
@@ -81,15 +60,10 @@ calibration_da_xac_thuc=%f;
 imu_noise_pitch=.05; imu_noise_gyro=.30; imu_bias_residual=0;
 motor_da_nhan_dang=%f;
 plant_da_xac_thuc=%f; dau_da_xac_thuc=%f;
-// User confirmed PWM+ -> physical forward toward battery WAGO, 08/10.
 motor_sign_thuc=1; motor_sign_da_xac_thuc=%t;
-// User confirmed raw pitch decreases on forward tilt, 08/10.
-// Run7 verifies gyroY = -d(raw accel pitch)/dt in slow body tilts.
-// Loaded torque/tau still require independent identification.
 if ~isdef("imu_acc_sign_thuc") then imu_acc_sign_thuc=-1; end
 if co_log_tinh & ~co_measurement_plan then
     DH=csvRead(hardware_file,",");
-    // Run4 has only post-motor static stage10; never relabel it as pre-test.
     ih=find(DH(:,4)==1 & DH(:,5)==1);
     if size(ih,"*")<100 then ih=find(DH(:,4)==10 & DH(:,5)==1); end
     if size(ih,"*")>=100 then
@@ -97,7 +71,6 @@ if co_log_tinh & ~co_measurement_plan then
         imu_static_gyro=DH(ih,11)/16.4;
         imu_noise_pitch=stdev(imu_static_pitch);
         imu_noise_gyro=stdev(imu_static_gyro);
-        // Read calibration bias from the exact raw capture, never assume it is universal.
         hw_header=mgetl(hardware_raw);
         hm=grep(hw_header,"$TINFO,");
         if size(hm,"*")==0 then error("Hardware log missing TINFO calibration"); end
@@ -119,13 +92,11 @@ if co_log_tinh & ~co_measurement_plan then
         ten_log,DH(1,2)/1000,DH($,2)/1000,DH(1,1),missing_internal,max(abs(DH(:,6:7))));
     if isfile(motor_file) then
         DM=csvRead(motor_file,","); co_motor_bench=%t;
-        // Plateau tail slopes are independent of transient fit. R has multi-level data.
         irp=find(DM(:,2)==2 & DM(:,3)>0 & DM(:,1)==8);
         irn=find(DM(:,2)==2 & DM(:,3)<0 & DM(:,1)==8);
         motor_R_pos=[DM(irp,3),ones(size(irp,"*"),1)]\abs(DM(irp,8));
         motor_R_neg=[abs(DM(irn,3)),ones(size(irn,"*"),1)]\abs(DM(irn,8));
         ibp=find(DM(:,1)==9 & DM(:,3)>0); ibn=find(DM(:,1)==9 & DM(:,3)<0);
-        // L has only +/-1000; scaling the R curve for L remains a MODEL ASSUMPTION.
         ratio_L_pos=abs(DM(ibp(1),8)/DM(ibp(2),8));
         ratio_L_neg=abs(DM(ibn(1),8)/DM(ibn(2),8));
         motor_L_pos=ratio_L_pos*motor_R_pos; motor_L_neg=ratio_L_neg*motor_R_neg;
@@ -140,7 +111,6 @@ if co_log_tinh & ~co_measurement_plan then
                 motor_L_pos(1),motor_L_pos(2),motor_L_neg(1),motor_L_neg(2));
         end
         speed_slope=((1+ratio_L_pos)*motor_R_pos(1)+(1+ratio_L_neg)*motor_R_neg(1))/4;
-        // Equal hypothetical stall forces => harmonic mean back-EMF speed.
         drive_slopes=[motor_L_pos(1) motor_L_neg(1);motor_R_pos(1) motor_R_neg(1)];
         speed_slope=4/sum(1 ./drive_slopes);
         mprintf("R no-load: +PWM v=%.8f*pwm%+.6f; -PWM |v|=%.8f*|pwm|%+.6f m/s\n", ..
@@ -154,7 +124,6 @@ if co_log_tinh & ~co_measurement_plan then
     tilt_file=data_root+"imu_tilt_run7_verification.csv";
     if ten_log=="20261008_run7" & isfile(tilt_file) then
         VT=csvRead(tilt_file,",");
-        // Verified sign only: do not use hand-motion regression as a gain calibration.
         dau_da_xac_thuc=motor_sign_da_xac_thuc & imu_acc_sign_thuc==-1 & ..
             log_day_du & VT(1)==1 & VT(2)>=50 & VT(3)>.85 & VT(5)>=29 & VT(6)==0;
         mprintf("IMU nghieng run7: %d cua so, corr(gyroY,-dPitch/dt)=%.6f; DAU DAT=%d\n", ..
@@ -170,58 +139,38 @@ if co_log_tinh & ~co_measurement_plan then
     end
 end
 if co_measurement_plan then exec(simulation_root+"config/load_measurement_20261010.sce",-1); end
-end // private measurement loader / portable parameter snapshot
+end
 function I=I_hop(m,dx,dz)
     I=m*(dx^2+dz^2)/12;
 endfunction
-
-// 1. KHUNG / TOA DO TAM / KHOI LUONG
 r=0.065/2; khung_x=0.080; khung_y=0.200; day_mica=0.0016;
 m_tong_do=0.888;
-// User attributes the 94g difference to heavier GA25 motor assemblies below floor1.
-// Split equally for the symmetric nominal model; individual motor weights unmeasured.
 m_motor_pair=0.200+(m_tong_do-0.794); m_motor_each=m_motor_pair/2;
-// User confirmed wheel diameter 65mm: keep rolling radius 32.5mm.
-// Axle floor height is an independent measured reference for frame elevations.
 cao_truc_dat=0.0325;
-// Latest corrected measurements (08/10): top surfaces22.5/77.5/132.5mm above axle.
-// Both top-to-top spacings are55mm, consistent with the installed pillars.
 z_tren=[0.0225 0.0775 0.1325]; z_san=z_tren-day_mica/2; z_duoi=z_tren-day_mica;
-z_imu_do=0.0895; // Measured CHIP CENTER above axle; not height above the ground.
+z_imu_do=0.0895;
 cao_san1_dat=cao_truc_dat+z_tren(1); cach_tang=diff(z_tren);
-// GIA DINH kich thuoc [dx,dy,dz] (m), can thay bang so do.
-// Pin GIUA san 1; buck KE BEN theo y, khong tu tao lech trong tam x.
-// Battery 110x40x25mm: long side along the 200mm transverse frame dimension,
-// retaining its centered placement on floor1, as in the accepted layout.
-// Inferred 09/10: rotate XL4015 90deg in plane to fit mica at measured y=85mm.
 kt_pin=[0.040 0.110 0.025]; kt_buck=[0.052 0.025 0.012]; y_buck=0.085;
 kt_board=[0.055 0.165 0.010];
 kt_stm=[0.020 0.050 0.010]; kt_esp=[0.025 0.060 0.010];
 kt_driver=[0.020 0.025 0.010]; kt_imu=[0.015 0.015 0.004];
 kt_wago=[0.030 0.050 0.012]; kt_day=[0.055 0.165 0.006];
-kt_motor=[0.025 0.050 0.025]; // GA25 tru nam theo y, duong kinh 25mm
+kt_motor=[0.025 0.050 0.025];
 R_cot=0.003; x_cot=0.035; y_cot=0.090;
-// Inferred, not remeasured: 23.3mm is mounting bottom (0.8mm above mica).
 z_day_pin_buck=0.0233;
-battery_riser_height=0.010; // Battery lifted 10 mm; spacer mass neglected.
+battery_riser_height=0.010;
 z_pin=z_day_pin_buck+battery_riser_height+kt_pin(3)/2;
 z_buck=z_day_pin_buck+kt_buck(3)/2;
-// Breadboard rests on mica2; boards rest on its top. Keep measured IMU chip z.
 z_board=z_tren(2)+kt_board(3)/2; z_board_top=z_board+kt_board(3)/2;
 z_mach=z_board_top+kt_stm(3)/2;
-y_esp=0.049; // Inferred +4mm shift: 1.5mm clearance to BMI160, still on breadboard.
-z_cot2=mean(z_san(2:3)); // 104.2mm, consistent nominal frame reference.
+y_esp=0.049;
+z_cot2=mean(z_san(2:3));
 x_wago=0.030; z_wago=0.0684;
 cao_ga=z_duoi(1)-kt_motor(3)/2;
 kt_ga=[0.030 0.012 cao_ga]; z_ga=(z_duoi(1)+kt_motor(3)/2)/2;
 y_motor=(khung_y-kt_motor(2))/2; y_ga=0.0885;
 day_banh=0.026; R_khop=0.006; dai_khop=0.018;
 y_banh=khung_y/2+day_banh/2+dai_khop;
-// lk = [m(kg), x,y,z(m), dx,dy,dz(m), loai].
-// 1 mica; 2 hop/mach; 3 motor tru nam y; 4 cot tru dung.
-// 48g gom 8 cot trong tai lieu; KHONG tu them khoi luong cot bat ga.
-// Cot ve theo khoang cach mica DO MOI, tam giua hai mat tham chieu mica.
-// Neu dung mat giua mica, ghep cot co sai so 1.6mm, khong phai so do CAD.
 ten=["Mica 1";"Mica 2";"Mica 3";"Pin LiPo 3S";"Buck XL4015"; ..
      "Breadboard";"STM32";"ESP32";"Dual A4950";"BMI160"; ..
      "WAGO truoc";"WAGO sau";"Day tren breadboard"; ..
@@ -267,7 +216,6 @@ xc=sum(mi.*than(:,2))/m; yc=sum(mi.*lk(:,3))/m;
 I_truc=sum(than(:,4)+mi.*(than(:,2).^2+than(:,3).^2));
 I=I_truc-m*(l^2+xc^2);
 m_banh=0.070/2; m_khop=0.030/2;
-// Banh dia dac, khop tru dong chat: GIA DINH phan bo khoi luong, tach rieng.
 Iw_banh=0.5*m_banh*r^2; Iw_khop=0.5*m_khop*R_khop^2;
 Iw=Iw_banh+Iw_khop; M=2*(m_banh+m_khop); Meq=M+2*Iw/r^2;
 if abs(m+M-m_tong_do)>1e-9 then error("Tong khoi luong khong khop so can thuc te."); end
@@ -294,48 +242,33 @@ for i=7:9
         end
     end
 end
-
-// 1b. MOTOR / MA SAT: speed slopes log day du do duoc; force/friction/torque tau GIA DINH.
-// PWM bu240 cua firmware KHONG phai nguong quay120/180/120/120 trong metadata.
-// GA25-370 12V/280RPM/21.3:1 theo Docs/Phan_Cung_Va_Ket_Noi.md.
-// Torque toi da 2kgf.cm chua phai stall do thuc; duong torque-speed GAN DUNG.
-// Chua co quan tinh rotor/hop so, dong dien/sut ap tai va truot lop.
 g=9.81; bx=0.01; tau_dc=2*9.80665/100; so_dc=2; tau_m=0.020;
-// Supplier sheet: rated0.4kgf.cm, maximum2kgf.cm; maximum is NOT verified stall.
 tau_dinh_muc=0.4*9.80665/100; rpm_co_tai=215; I_khong_tai=.07; I_tai_max=1.8;
-encoder_ppr=11*21.3*4; // TI12 quadrature x4; do not multiply the 22AB count by4 again.
+encoder_ppr=11*21.3*4;
 if co_measurement_plan then encoder_ppr=mean(measurement_ppr); end
-// Wiring confirmed: VM follows LiPo3S directly; XL4015 supplies the 5V logic rail.
-// 15/10 operator reports VM=11.7V now, recharges near11.2V; full3S=12.6V.
-// Historical bench VM was not measured: retain its old11.1V reference separately.
 exec(simulation_root+"config/motor_supply.sce",-1);
 V_nom=12.0; V_pin=motor_vm_reference; bench_voltage_reference=motor_bench_reference;
 Fstall_nom=so_dc*tau_dc/r; voltage_scale=V_pin/V_nom;
 Fmax=Fstall_nom*voltage_scale; kf=Fmax/2499;
-v_noload=(280/60)*2*%pi*r; // tai 12V; model tu ap voltage_scale
+v_noload=(280/60)*2*%pi*r;
 if co_motor_bench then
-    // Fit only the speed/back-EMF slope at the unknown voltage of this capture.
-    // The historical capture voltage is assumed; vnl is an effective coefficient,
-    // not a measured 12V RPM. Absolute torque/friction/current remain unidentified.
     v_noload=speed_slope*2499/(bench_voltage_reference/V_nom);
 end
 PWM_bua_L=240; PWM_bua_R=240; PWM_bua=(PWM_bua_L+PWM_bua_R)/2;
 if co_measurement_plan then
-    // Proposed direction-specific controller compensation; not flashed firmware.
     PWM_bua_L=mean(measurement_db(1,:));PWM_bua_R=mean(measurement_db(2,:));
     PWM_bua=mean(measurement_db);
 end
-// Ma sat HOP SO theo banh tuong doi THAN, khong dong nhat voi lop/dat.
-T_stat=r*kf*PWM_bua; T_kin=0.85*T_stat; // suy ra, chua phai torque do
+T_stat=r*kf*PWM_bua; T_kin=0.85*T_stat;
 if co_measurement_plan then T_kin=r*kf*measurement_running_pwm; end
-b_hopso=0.00001; w_eps=0.001; // N.m.s/rad va rad/s, GIA DINH
+b_hopso=0.00001; w_eps=0.001;
 P=struct("m",m,"l",l,"xc",xc,"I",I,"Meq",Meq,"g",g,"r",r, ..
          "bx",bx,"bgear",b_hopso,"Tstat",T_stat,"Tkin",T_kin,"weps",w_eps, ..
          "Fstall",Fstall_nom,"Fmax",Fmax,"voltage",voltage_scale, ..
          "vnl",v_noload,"tau",tau_m,"zpush",z_san(3),"xpush",0, ..
          "ximu",lk(10,2),"zimu",lk(10,4));
 P.directional=co_motor_bench; P.emf_sign=motor_sign_thuc; P.speed_scale=1;
-P.solver=1; // Dissipative endpoint friction; h/2 convergence remains mandatory.
+P.solver=1;
  if co_motor_bench then P.drive_vnl=drive_slopes*2499/(bench_voltage_reference/V_nom); end
 exec(simulation_root+"config/load_native_kernel.sce",-1);
 mprintf("Native interval accelerator=%d; equations/parameters unchanged.\n",bool2s(native_available));
@@ -358,8 +291,6 @@ mprintf("Motor gia dinh: pin %.1fV Fmax %.3fN vnl tai pin %.3fm/s\n",V_pin,Fmax,
 if co_motor_bench then mprintf("vnl da rang buoc boi slope no-load; torque va tau_m van GIA DINH.\n"); end
 mprintf("PWM BU mo phong: L=%d R=%d; Tstat GIA DINH %.5fN.m (khong phai ma sat da do)\n",PWM_bua_L,PWM_bua_R,T_stat);
 mprintf("Lech y chi de doi chieu bo tri, khong mo phong roll/yaw.\n");
-
-// 2. DONG LUC HOC: Q_motor=[Fa;-r*Fa] CO PHAN LUC LEN THAN.
 function [a11,a12,a22,detM]=co_he(th,P)
     a11=P.Meq+P.m; a12=P.m*(P.l*cos(th)-P.xc*sin(th));
     a22=P.I+P.m*(P.l^2+P.xc^2); detM=a11*a22-a12^2;
@@ -393,34 +324,26 @@ function vnl=motor_vnl(P,u,relative_v)
         electrical=u*P.emf_sign;
         if abs(u)<1e-10 then electrical=relative_v*P.emf_sign; end
         c=1; if electrical<0 then c=2; end
-        // Separate measured curves for L/R, retained as a pitch-only reduction.
         vnl=P.speed_scale*2/sum(1 ./P.drive_vnl(:,c));
     end
 endfunction
-// Phan tron truoc ma sat kho: y=[x,v,theta,omega,Fa].
-// u: duty VAT LY (-1..1) da qua tre. Fa truoc ma sat hop so.
 function yd=f_robot(y,u,Fd,P)
     v=y(2); th=y(3); w=y(4); Fa=y(5); c=cos(th); s=sin(th);
     sc=P.xc*c+P.l*s; [a11,a12,a22,detM]=co_he(th,P);
     Tvis=-P.bgear*(v/P.r-w); Tshaft=P.r*Fa+Tvis;
     r1=Tshaft/P.r+Fd+P.m*sc*w^2-P.bx*v;
     r2=-Tshaft+P.m*P.g*sc+Fd*(P.zpush*c-P.xpush*s);
-    // Back-EMF theo toc do BANH TUONG DOI THAN; u=0 co phanh dien.
     vnl=motor_vnl(P,u,v-P.r*w);
     Ft=P.Fstall*(P.voltage*u-(v-P.r*w)/vnl);
-    Ft=max(min(Ft,P.Fmax),-P.Fmax); // torque/dong gioi han GAN DUNG
+    Ft=max(min(Ft,P.Fmax),-P.Fmax);
     yd=[v;(a22*r1-a12*r2)/detM;w;(a11*r2-a12*r1)/detM;(Ft-Fa)/P.tau];
 endfunction
-// Tich phan MIDPOINT AN: motor/back-EMF/ma sat giai DONG THOI.
-// Khong tich phan motor tren toc do khong ma sat roi moi sua v/omega.
-// Complementarity: torque ma sat du de wr=0, hoac truot tai Tkin.
 function [yn,Fnet]=buoc_midpoint(y,u,Fd,h,P)
     v0=y(2); w0=y(4); Fa0=y(5); vn=v0; wn=w0; Fmid=Fa0;
     wr0=v0/P.r-w0;
     if abs(wr0)<=P.weps then limit=P.Tstat; else limit=P.Tkin; end
     vnl=motor_vnl(P,u,v0-P.r*w0);
     ce=P.Fstall/vnl; rho=h/(2*P.tau); Tfr=0;
-    // 3 corrector cho hinh hoc / centrifugal / nhanh gioi han dong.
     for it=1:3
         thm=y(3)+h*(w0+wn)/4; wm=(w0+wn)/2;
         [m11,m12,m22,detM]=co_he(thm,P);
@@ -433,7 +356,6 @@ function [yn,Fnet]=buoc_midpoint(y,u,Fd,h,P)
             af=(Fa0+rho*P.Fstall*P.voltage*u-rho*ce*(v0-P.r*w0)/2)/(1+rho);
             bf=rho*ce/(2*(1+rho));
         end
-        // [M/h + D/2 + bE*[1;-r]*[1,-r]] * [v1;w1].
         H11=m11/h+d11/2+bf; H12=m12/h+d12/2-bf*P.r;
         H22=m22/h+d22/2+bf*P.r^2; dh=H11*H22-H12^2;
         b1=(m11/h-d11/2)*v0+(m12/h-d12/2)*w0+af+Fd+P.m*sc*wm^2;
@@ -450,10 +372,6 @@ function [yn,Fnet]=buoc_midpoint(y,u,Fd,h,P)
     Tvis=-P.bgear*((v0+vn)/(2*P.r)-(w0+wn)/2);
     Fnet=Fmid+(Tvis+Tfr)/P.r;
 endfunction
-// Backward Euler: friction and electrical damping use endpoint velocities.
-// The scalar friction projection opposes endpoint shaft motion. It avoids using
-// an endpoint sticking impulse together with midpoint velocities for dissipation.
-// First-order method: acceptance still requires explicit h/2 convergence.
 function [yn,Fnet]=buoc_backward(y,u,Fd,h,P)
     v0=y(2); w0=y(4); Fa0=y(5); vn=v0; wn=w0;
     wr0=v0/P.r-w0; limit=P.Tkin;
@@ -486,11 +404,7 @@ function [yn,Fnet]=buoc_co_he(y,u,Fd,h,P)
     if P.solver==1 then [yn,Fnet]=buoc_backward(y,u,Fd,h,P);
     else [yn,Fnet]=buoc_midpoint(y,u,Fd,h,P); end
 endfunction
-// Encoder tuong doi than, x4; LPF 0.75; tich phan vi tri nhu firmware.
-// IMU: gia toc tai BMI160 tren board; complementary 0.98; gyro do/s.
 function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
-    // R8 floor logs invalidate the claim that preserved PWM sum validates balance.
-    // Explicit acknowledgement is required for any pitch-only differential diagnostic.
     if isfield(S,"wheel_pair_r8") then
         if ~isfield(S,"allow_unvalidated_pair_diagnostic") then
             error("R8 differential model rejected by floor logs: no yaw/load state. Use explicit diagnostic profile; not hardware validation.");
@@ -502,20 +416,17 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
     use_native=native_available;
     if isfield(S,"native") then use_native=S.native & native_available;end
     if use_native then Ppacked=native_parameters(P);end
-    // Diagnostic only. Normal tuning always keeps real sensor quantization.
     quant_sensor=%t;
     if isfield(S,"quant_sensor") then quant_sensor=S.quant_sensor; end
     rad=%pi/180; N=round(S.tend/S.Ts); h=S.Ts/S.nsub;
     initial_omega=0;if isfield(S,"initial_omega") then initial_omega=S.initial_omega;end
     initial_velocity=0;if isfield(S,"initial_velocity") then initial_velocity=S.initial_velocity;end
     y=[0;initial_velocity;S.th0;initial_omega;0]; Ii=0; vf=0; xhat=0;
-    // Optional restart diagnostics: initial conditions only, never future log
-    // states. Force and absolute attitude remain unknown without extra sensors.
     if isfield(S,"initial_force_N") then y(5)=S.initial_force_N;end
     if isfield(S,"initial_integral_deg") then Ii=S.initial_integral_deg;end
     if isfield(S,"initial_encoder_speed") then vf=S.initial_encoder_speed;end
     if isfield(S,"initial_encoder_position") then xhat=S.initial_encoder_position;end
-    pair_state=[0;0]; // Optional historical R8 command.
+    pair_state=[0;0];
     coupled=%f;if isfield(S,"coupled_pair") then coupled=%t;end
     pair=[0;0;0;0];lz=0;old_drive=[0;0];vfLR=[vf;vf];heading_state=zeros(7,1);heading_limit=8;
     if coupled then
@@ -525,8 +436,6 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
     end
     thhat=S.acc_mult*S.raw_acc_sign*S.th0;
     if isfield(S,"pitch_est0") then thhat=S.pitch_est0;end
-    // Isolated literature experiment. Inputs are sensor/encoder estimates only.
-    // Absent by default: the restored R7 path remains numerically unchanged.
     research=%f;research_state=[0;thhat;0;0];research_irow=1;
     if isfield(S,"research_control") then research=%t;end
     if research & ~coupled then error("Literature control requires the explicitly unvalidated two-wheel plant, not a mean-PWM proxy");end
@@ -535,11 +444,9 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
             research_state=observer_initial(thhat,S.research_control);research_irow=S.research_control.nobs+1;
         end
     end
-    phase=[0.25;-0.25]; // GIA DINH pha encoder hai banh
+    phase=[0.25;-0.25];
     actual_ppr=[S.ppr;S.ppr];
     if isfield(S,"actual_ppr") then actual_ppr=matrix(S.actual_ppr,-1,1); end
-    // Canonical two-wheel column. A row silently broadcasts against travel,
-    // creating four counts/velocities and corrupting the native input packet.
     if size(actual_ppr,"*")<>2 | or(actual_ppr<=0) then error("Expected two positive per-wheel PPR values");end
     cnt_prev=round(-y(3)*actual_ppr/(2*%pi)+phase);
     if ~quant_sensor then cnt_prev=-y(3)*actual_ppr/(2*%pi)+phase; end
@@ -547,30 +454,20 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
     u_prev=0; n=N+1;
     if isfield(S,"initial_drive") then u_prev=S.initial_drive;end
     T=zeros(1,n); Y=zeros(5,n); F=zeros(1,n); U=zeros(1,n); Y(:,1)=y;
-    // Raw accel pitch = raw_acc_sign*theta; raw gyroY = -raw_acc_sign*omega.
-    // Run7 slow tilts verify raw_acc_sign=-1, raw gyroY positive on forward tilt.
-    // BMI160 0x28: ODR100Hz; BWP normal: acc40.5Hz/gyro39.9Hz.
-    // LPF bac 1 khop cutoff la XAP XI, khong phai ham truyen Bosch da do.
     la=[S.raw_acc_sign*P.g*sin(y(3));P.g*cos(y(3))]; lg=0;
     acc_hold=atan(la(1),la(2)); gyro_hold=0;
     if isfield(S,"initialize_sensor_rate") then
         if S.initialize_sensor_rate then lg=-S.raw_acc_sign*initial_omega;gyro_hold=lg;end
     end
-    // Explicit observation delay envelope. This is NOT a measured Bosch delay.
-    // Floor logs reject the previous zero-extra-delay nominal model; fit/stress
-    // scripts vary this parameter without changing geometry or sensor signs.
     sensor_delay_ticks=0;
     if isfield(S,"sensor_delay_ticks") then sensor_delay_ticks=S.sensor_delay_ticks;end
     acc_queue=ones(1,sensor_delay_ticks+1)*acc_hold;
     gyro_queue=ones(1,sensor_delay_ticks+1)*gyro_hold;
-    // Datasheet scales and ODR tolerance; controller still assumes nominal scales.
     acc_gain=[1;1]; gyro_gain=1; imu_odr=100; acc_bias_g=[0;0];
     if isfield(S,"acc_gain") then acc_gain=S.acc_gain;end
     if isfield(S,"gyro_gain") then gyro_gain=S.gyro_gain;end
     if isfield(S,"imu_odr") then imu_odr=S.imu_odr;end
     if isfield(S,"acc_bias_g") then acc_bias_g=S.acc_bias_g;end
-    // Sensor quantization occurs BEFORE subtracting the calibrated gyro bias.
-    // Keep its ADC phase, rather than re-quantizing a zero-mean log at zero bias.
     gyro_adc_bias=0;
     if isfield(S,"gyro_adc_bias") then gyro_adc_bias=S.gyro_adc_bias;end
     imu_period=1/imu_odr;
@@ -598,15 +495,13 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
         if ~audit_motor then error("Observer audit requires motor audit");end
         E=[E;zeros(5,n)];
     end
-    external_stopped=%f; // Latched gateway/operator STOP, independent of PID stability.
+    external_stopped=%f;
     for k=1:N
         t=(k-1)*S.Ts;
         if t+1e-10>=imu_next then
-            // Polling at200Hz: read the latest sample; hold it until next update.
             while imu_next<=t+1e-10
                 imu_next=imu_next+imu_period;
             end
-            // Nhieu chi tao mot lan tren mau MOI, mau cu giu nguyen.
             ca=cos(S.n_th(k)); sa=sin(S.n_th(k));
             a_sensor=acc_gain.*[ca*la(1)+sa*la(2);-sa*la(1)+ca*la(2)]+acc_bias_g*P.g;
             raw_g=a_sensor/P.g;
@@ -627,16 +522,11 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
                 acc_hold=atan(a_sensor(1),a_sensor(2));
                 gyro_hold=gyro_gain*lg+S.n_g(k)+S.gyro_bias*rad;
             end
-            // Empirical installed-angle error, not an inverse firmware correction.
-            // Restrict gain error to measured +/-10deg; hold error outside the range.
-            // This local observation model is superseded once XYZ calibration is valid.
             if isfield(S,"angle_model") then
                 am=S.angle_model;
                 raw_local=max(min(acc_hold/rad,am(5)),am(4));
                 acc_hold=acc_hold+((am(1)-1)*raw_local+am(2))*rad;
             end
-            // Optional slow effective zero/load-bias uncertainty. This is not
-            // a new BMI160 calibration inferred from a closed-loop capture.
             if isfield(S,"angle_bias_drift_deg") then
                 drift_fraction=max(0,min(1,(t-S.angle_bias_drift_start)/S.angle_bias_drift_ramp));
                 acc_hold=acc_hold+S.angle_bias_drift_deg*drift_fraction*rad;
@@ -646,12 +536,9 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
         th_acc=S.acc_mult*acc_queue(1); gyro=S.gyro_sign*gyro_queue(1);
         alpha=S.imu_alpha;
         if recovering & isfield(S,"recovery_alpha") then alpha=S.recovery_alpha;end
-        // Diagnostic adaptive weighting: reduce accel correction during rotation
-        // or large innovation. No signal is replaced by recorded future angles.
         if isfield(S,"adaptive_imu") then
             cfg=S.adaptive_imu;pred=thhat+gyro*S.Ts;
             enable_adaptive=%t;
-            // Optional catch-only gate preserves fixed R7 filtering near upright.
             if size(cfg,"*")>=4 then
                 risk=abs(thhat/rad);
                 if size(cfg,"*")>=5 & thhat*gyro>0 then risk=max(risk,abs(thhat/rad+cfg(5)*gyro/rad));end
@@ -660,7 +547,6 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
             if enable_adaptive & (abs(gyro/rad)>cfg(1) | abs((th_acc-pred)/rad)>cfg(2)) then alpha=cfg(3);end
         end
         thhat=alpha*(thhat+gyro*S.Ts)+(1-alpha)*th_acc;
-        // Cat theo GOC UOC LUONG nhu FSM; 45do that la gioi han mo hinh.
         if abs(thhat)>=45*rad then n=k; break; end
         travel=[y(1);y(1)];
         if coupled then travel=travel+[-1;1]*S.coupled_pair(1)*pair(1)/2;end
@@ -692,8 +578,6 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
         ev=v_cmd-vf;
         outer_limit=S.tilt_max;
         if isfield(S,"capture_authority") then outer_limit=capture_tilt_limit(thhat/rad,S.capture_authority);end
-        // Optional floor revision: slow integral only after capture, with bounded
-        // angle authority and conditional integration at theta saturation.
         integral_limit=10;integrate=%t;
         if isfield(S,"integral_limit") then integral_limit=S.integral_limit;end
         if isfield(S,"integral_start") then integrate=t>=S.integral_start;end
@@ -709,8 +593,6 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
         if recovering then
             blend=1;
             if isfield(S,"recovery_blend") then
-                // Return toward the R7 gains once mean drift disappears, rather
-                // than requiring a high-gain oscillation to satisfy quiet gates.
                 blend=min(1,abs(recovery_vmean)/.08);
                 if t-recovery_enter_time<.15 then blend=1;end
             end
@@ -736,8 +618,6 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
             [outL,outR,pair_state,pair_ff]=wheel_pair_r8(outL,outR,0,0,pair_state,S.wheel_pair_r8);
         end
         if external_stopped then
-            // Mirror firmware Motor_Stop: both PWM=0 selects electrical brake.
-            // No modeled hand catch; post-STOP falling cannot identify the PID.
             outL=0;outR=0;pwm=0;Ii=0;theta_t=0;v_cmd=0;
             if research then research_state(research_irow)=0;heading_state(2)=0;end
         end
@@ -766,14 +646,9 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
             end
         end
         command=S.motor_sign*(outL+outR)/(2*2499);
-        // Optional per-wheel loaded-effort sensitivity, NOT a fitted torque model.
-        // Unlike a pure PWM average, unequal gains/losses expose pitch/yaw coupling.
-        // Additional losses are residual uncertainties; existing P.Tstat/Tkin remain.
         if isfield(S,"pair_effort_probe") then
             command=S.motor_sign*pair_effort_probe(outL,outR,S.pair_effort_probe)/2499;
         end
-        // Probe coupling from differential assist with unequal wheel force gains.
-        // Common equivalent PWM is a scenario input, not an identified force bound.
         if isfield(S,"mean_pwm_bias") & ~external_stopped then
             if outL<>0 | outR<>0 then command=command+S.motor_sign*S.mean_pwm_bias/2499;end
         end
@@ -790,7 +665,6 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
             [y,la,lg,fsum]=native_interval(y,la,lg,Ppacked,S,t,command,u_prev);
         else
         for j=1:S.nsub
-            // Tach tai thoi diem PWM cap nhat: khong lam tron 0.35ms thanh h.
             ta=(j-1)*h; tb=j*h; cuts=[ta tb];
             if ta<S.latency & S.latency<tb then cuts=[ta S.latency tb]; end
             for ic=1:length(cuts)-1
@@ -873,14 +747,12 @@ function [ess,settle]=chi_so_goc(T,Y,S)
             ix=find(T>=S.pulses(j)+S.wp & T<stop);
             bad=ix(find(e(ix)>band)); ts=0;
             if size(bad,"*")>0 then ts=T(bad($))+S.Ts-S.pulses(j)-S.wp; end
-            // Phai con it nhat 0.5s trong band de goi la da xac lap.
             if stop-S.pulses(j)-S.wp-ts<0.5 then ts=%inf; end
         end
         settle=[settle ts];
     end
 endfunction
 function [p,C]=cuc_day_du(P,K,S,kf)
-    // Chi la phep sang loc lien tuc, BO QUA IMU/tre/ma sat kho/bao hoa.
     [A,B,al,be]=mo_hinh(P); rad=%pi/180;
     C=zeros(7,7); C(1:3,1:3)=A(2:4,2:4); C(1:3,5)=B(2:4);
     C(4,6)=-K(4); C(4,7)=-K(4)*K(5);
@@ -893,8 +765,6 @@ function [p,C]=cuc_day_du(P,K,S,kf)
 endfunction
 function S=nhieu_co_dinh(S,seed)
     rand("seed",seed); rand("normal"); n=round(S.tend/S.Ts);
-    // Empirical static trace replay preserves correlation and repeated IMU samples.
-    // Only the zero-mean variation is used; mean pitch is NOT a trim measurement.
     if co_log_tinh then
         np=imu_static_pitch; ng=imu_static_gyro;
         if isfield(S,"post_noise") then
@@ -910,12 +780,9 @@ function S=nhieu_co_dinh(S,seed)
     end
 endfunction
 function Pk=sai_lech(P,h)
-    // Bat dinh tong hop; khong gia vo la di chuyen tung linh kien.
     Pk=P; Pk.m=P.m*h(1); Pk.l=P.l*h(2); Pk.xc=P.xc*h(2);
     Pk.I=P.I*h(1)*h(2)^2; Pk.tau=P.tau*h(3);
 endfunction
-
-// HINH KHUNG: 2 PHEP CHIEU TU CUNG BANG lk; hien 3 mica va cac cum.
 function [handles,labels]=ve_khung(lk,ten,th,xpos,view,r,ybanh,daybanh,Rkhop,daikhop)
     handles=[]; labels=[]; c=cos(th); s=sin(th);
     palette=["cyan","orange","green","magenta","blue","red","black"];
@@ -923,7 +790,6 @@ function [handles,labels]=ve_khung(lk,ten,th,xpos,view,r,ybanh,daybanh,Rkhop,dai
         X=lk(i,2)+lk(i,5)/2*[-1 1 1 -1 -1]; Z=lk(i,4)+lk(i,7)/2*[-1 -1 1 1 -1];
         xx=xpos+c*X+s*Z; zz=c*Z-s*X;
         if view==2 then xx=lk(i,3)+lk(i,6)/2*[-1 1 1 -1 -1]; end
-        // Day ve net tren board; khoi luong/day cao van dung bang lk.
         if i==13 then zz=mean(zz)+0.001*[-1 1 -1 1 -1]; end
         xpoly(xx,zz); e=gce(); e.thickness=2; ci=3;
         if i<=3 then ci=1; elseif i==4 then ci=2; elseif i==5 then ci=3;
@@ -971,10 +837,7 @@ function f=ve_ben_vung(KQ_ben,ca_ten,ten_ho_so,export_png,out_dir)
     end
     luu_hinh(f,"hinh4_ben_vung.png",export_png,out_dir);
 endfunction
-
-// Phan sau chi chay khi Execute BINH THUONG; kiem tra ham khong quet PID.
 if ~kiem_tra_khai_bao then
-// Save the physical inputs beside this run; column names are listed in order.
 csvWrite(lk,out_dir+"/bo_tri_linh_kien.csv");
 mputl(ten,out_dir+"/ten_linh_kien.txt");
 csvWrite([m+M,m,M,r,cao_truc_dat,m_motor_pair,m_motor_each,xc,yc,l,I,I_truc, ..
@@ -1059,11 +922,7 @@ if do_plot then
     title("NHIN TRUOC: khung 200mm, motor va banh hai ben");
     luu_hinh(fg,"hinh6_bo_tri_linh_kien.png",export_png,out_dir);
 end
-
-// 3. TIM PID CA HE; khong suy ra ca 5 he so tu wn cua rieng goc.
 thu_muc_goc=out_dir;
-// Run the current normalized control convention by default.
-// To compare the previous incorrect signs, set ho_so_kiem_tra=[1 2] before Execute.
 if ~isdef("ho_so_kiem_tra") then ho_so_kiem_tra=2; end
 for ho_so=ho_so_kiem_tra
  if ho_so==1 then
@@ -1104,8 +963,6 @@ if co_measurement_plan then
  S.actual_ppr=matrix(measurement_ppr,-1,1);S.DB_direction=measurement_db;
  S.gyro_adc_bias=hw_bias_y;
  if measurement_angle(6)==1 then S.angle_model=measurement_angle;end
- // Diagnostic conditional profile: applying XYZ correction and ruler-derived
- // installed zero in future firmware. It is NOT a claim of completed calibration.
  if ~isdef("use_provisional_accel_calibration") then use_provisional_accel_calibration=%t;end
  if co_faces_retry & use_provisional_accel_calibration then
   ac=measurement_accel_candidate;
@@ -1129,9 +986,6 @@ mputl(["imu_odr_Hz";"acc_fc_Hz";"gyro_fc_Hz";"acc_LSB_per_g"; ..
 S=nhieu_co_dinh(S,1);
 csvWrite([S.Ts,S.nsub,S.ppr,S.enc_beta,S.imu_alpha,S.DB_L,S.DB_R,P.solver, ..
  P.Fmax,P.tau,P.Tstat,P.Tkin],out_dir+"/cau_hinh_mo_phong.csv");
-// Don vi: Kp1 PWM/do, Kd1 PWM/(do/s), Kp2 do/(m/s), Ki2 do/m, Kpos 1/s.
-// Targeted Scilab search for the corrected measurements, plus two legacy baselines.
-// These are candidates; no gain is treated as physically validated.
 Ks=[54.1 4.02 4 .8 .6;126.6 9.66 2.5 .8 .6; ..
 336.44934 17.61384 31.88188 1.18956 .6; ..
 266.28137 12.54312 27.48864 .11362 .6; ..
@@ -1146,7 +1000,6 @@ for kp=[280 315 350]
   end
  end
 end
-// $PID hien chi truyen4 gains; firmware DEFAULT_KP_POSITION=0.6.
 if co_measurement_plan & isfile(simulation_root+"config/pid_candidates_20261010.csv") then
  Ks=csvRead(simulation_root+"config/pid_candidates_20261010.csv",",");
 end
@@ -1154,16 +1007,12 @@ long_priority=%f;
 if co_measurement_plan & isfile(simulation_root+"config/pid_candidates_65s_priority.csv") then
  Ks=csvRead(simulation_root+"config/pid_candidates_65s_priority.csv",",");long_priority=%t;
 end
-// Mac dinh khoa Kpos de khong tu can them thay doi firmware vong vi tri.
 Ks(:,5)=.6;
-// Tuy chon kiem lai mot/danh sach bo: gan K_retest=[kp kd kv ki kpos]
-// truoc Execute. Tu xoa override sau khi doc; lan Execute sau lai quet du.
 chay_day_du=%t;
 if isdef("K_retest") then
  if size(K_retest,"*")>0 then Ks=K_retest; chay_day_du=%f; end
  clear K_retest;
 end
-// R: 5 gains,cost,t_end,xpeak,xend,v_tail,ess_tail,rung,pass8,maxRealPole.
 R=[]; mprintf("\n=== QUET %d BO PID: DUNG YEN 8s TU GOC 5do ===\n",size(Ks,1));
 for i=1:size(Ks,1)
  K=Ks(i,:); [pp,CC]=cuc_day_du(P,K,S,kf);
@@ -1171,7 +1020,6 @@ for i=1:size(Ks,1)
  [J,Fpk,thpk,ts,nga,rung,Jv,xpk,xend,vend]=danh_gia(T,Y,F,S);
  [ess,settle]=chi_so_goc(T,Y,S); pass=dat_vi_tri(T,Y,F,S);
  cost=(xpk/S.xmax)^2+(xend/S.xendmax)^2+(vend/S.vendmax)^2+(ess/S.angle_band)^2+(rung/S.rungmax)^2;
- // Neu nga, xep theo thoi gian song; khong cho moi bo cung cost=1e12.
  if nga | isinf(cost) | isnan(cost) then cost=1e6+1e4*(S.tend-T($)); end
  R=[R;K,cost,T($),xpk,xend,vend,ess,rung,bool2s(pass),max(real(pp))];
  if modulo(i,10)==0 then mprintf("Da quet %d/%d\n",i,size(Ks,1)); end
@@ -1188,14 +1036,10 @@ if co_log then
 end
 pool=find(R(:,13)==1); if size(pool,"*")==0 then pool=(1:size(R,1))'; end
 [vv,ord]=gsort(-R(pool,6)); pool=pool(ord);
-// Long-run search has stronger evidence than an8s final-second score.
-// Preserve its priority so a candidate passing65s is not silently skipped.
 if long_priority & chay_day_du then
  pool=(1:size(R,1))';mprintf("TOP6 priority from full65s refinement; short8s scores remain recorded.\n");
 end
 mprintf("Qua bai dung yen 8s: %d/%d\n",sum(R(:,13)),size(R,1));
-
-// 4. TOP 6: 65s KHONG DAY + 20s/3 DAY. Chon uu tien dung yen that.
 S65=S; S65.tend=65; S65.pulses=[]; S65=nhieu_co_dinh(S65,65);
 Sp=S; Sp.tend=20; Sp.pulses=[5 10 15]; Sp=nhieu_co_dinh(Sp,20);
 L=[]; best=pool(1); bestcost=%inf; dat65=%f;
@@ -1217,8 +1061,6 @@ for it=1:min(6,size(pool,"*"))
   cp=(xa/S.xmax)^2+(xea/S.xendmax)^2+(va/S.vendmax)^2+(max(ea,ear)/S.angle_band)^2+(ra/S.rungmax)^2;
  end
  if isinf(cp) | isnan(cp) then cp=1e6+(Sp.tend-Tb($))*1e4; end
- // Dau tien chon bo dat dung yen65; neu cung dat, uu tien chong day.
- // If standing is unverified, rank by worst-angle and convergence error first.
  if ~pa | ~par | ~phr then
   cp=1e8+(max(ea,ear)/S.angle_band)^2+(dxr/.005)^2+(dthr/.2)^2;
   if isinf(cp) | isnan(cp) then cp=1e10; end
@@ -1251,8 +1093,6 @@ mprintf("65s: thoi gian THAT %.3fs, xpk %.3fcm, xcuoi %.3fcm, vtail %.4fm/s, ess
 mprintf("ess65 la MAX |theta-trim| tren TOAN BO 60s cuoi (5..65s), khong chi 1s cuoi.\n");
 mprintf("3 day 10N/10ms: ts=%s s (band +/-%.2fdo, <0.8s); DAT=%d; xpk %.3fcm\n", ..
  strcat(string(tsp)," / "),Sp.angle_band,bool2s(dat_day),xpp*100);
-
-// Kiem tra bat dinh: khong tu thay doi thong so danh nghia de duoc DAT.
 ca_ten=["Danh nghia";"Than nang +20%";"l/I cao +20%";"l/I thap -20%";"Motor cham x2"; ..
  "Torque con 50%";"Pin12.6V";"Pha IMU+5ms";"Gyro bias0.5dps";"Tre PWM1ms";"Stress gyro log20Hz"; ..
  "Speed slope -10%";"Speed slope +10%";"IMU sau motor";"Friction con50%";"Friction150%"; ..
@@ -1284,9 +1124,7 @@ for c=1:size(ca_hs,1)
  if c==20 then Sc.acc_gain=[4260;3932]/4096;end
  if c==21 then Sc.imu_odr=99;end
  if c==22 then Sc.imu_odr=101;end
- // Conservative capability case, NOT a measured current limiter or thermal model.
  if c==23 then Pc.Fmax=so_dc*tau_dinh_muc/P.r;end
- // Board-level offset magnitude listed as typical in Table2, not a guaranteed bound.
  if c==24 then Sc.acc_bias_g=[.040;0];end
  if c==25 then Sc.acc_bias_g=[-.040;0];end
  if c==26 then Sc.ppr=937.2;end
@@ -1296,8 +1134,6 @@ for c=1:size(ca_hs,1)
  if c==30 then Pc.tau=.005;end
  if c==31 & isfield(Sc,"angle_model") then Sc.angle_model(2)=Sc.angle_model(2)+Sc.angle_model(3);end
  if c==32 & isfield(Sc,"angle_model") then Sc.angle_model(2)=Sc.angle_model(2)-Sc.angle_model(3);end
- // Deliberately conservative disturbance replay, NOT fitted sensor noise:
- // the measured trace contains real angular motion and aliasing at 20 Hz.
  if c==11 & co_log then
     for kk=1:length(Sc.n_g)
        tt=(kk-1)*Sc.Ts;
@@ -1313,8 +1149,6 @@ for c=1:size(ca_hs,1)
 end
 csvWrite(R_ben,out_dir+"/bat_dinh.csv");
 mputl(ca_ten,out_dir+"/bat_dinh_ten_ca.txt");
-// Verify the actual standstill objective too, not only the pushed trajectory.
-// Same controller/noise; only halve the integration step. A coarse pass may fail here.
 S65fine=S65; S65fine.nsub=2*S65.nsub;
 T65fine=Tbest65fine;Y65fine=Ybest65fine;F65fine=Fbest65fine;
 ncompare=min(length(T65),length(T65fine));
@@ -1329,7 +1163,6 @@ csvWrite([K,S65.nsub,S65fine.nsub,dx65,dth65,bool2s(dat_h65), ..
  bool2s(dat65_fine),T65fine($),ess_fine65],out_dir+"/hoi_tu_dung_yen_ket_luan.csv");
 mprintf("Dung yen h/2: dx=%.6fmm dtheta=%.6fdo; HOI TU=%d; DAT65_FINE=%d; ess=%.6fdo\n", ..
  dx65*1000,dth65,bool2s(dat_h65),bool2s(dat65_fine),ess_fine65);
-// Hoi tu tren bai co day20s, cung chuoi nhieu, cung xung chinh xac.
 Sf=Sp; Sf.nsub=2*Sp.nsub; [Tf,Yf,Ff]=mo_phong(P,K,Sf,kf);
 nf=min(length(Tp),length(Tf)); dx_h=max(abs(Yp(1,1:nf)-Yf(1,1:nf)));
 dth_h=max(abs(Yp(3,1:nf)-Yf(3,1:nf)))/deg;
@@ -1341,12 +1174,9 @@ csvWrite([Tf' Yf'],out_dir+"/hoi_tu_h2.csv");
 mprintf("Max real cuc lien tuc GAN DUNG = %.6f (khong thay bai phi tuyen)\n",max(real(p_kin)));
 dat_tong=dat65 & dat65_fine & dat_h65 & dat_day & dat_ben & dat_h;
 if S.objective_profile=="bounded_balance" then
- // Unmeasured10N push and its settling benchmark remain diagnostics.
- // Retain standstill numerical convergence, uncertainty and physical validation.
  dat_tong=dat65 & dat65_fine & dat_h65 & dat_ben;
  mprintf("Bounded-balance objective:10N impulse/0.8s benchmark is diagnostic, not primary acceptance.\n");
 end
-// Equal-wheel pitch reduction: average torque only; cannot certify either motor temperature.
 torque65=abs(Y65(5,:))*P.r/so_dc;
 torque65fine=abs(Y65fine(5,:))*P.r/so_dc;
 csvWrite([max(torque65),sqrt(mean(torque65.^2)),mean(bool2s(torque65>tau_dinh_muc)), ..
@@ -1357,7 +1187,6 @@ mputl(["peak_avg_torque_Nm";"rms_avg_torque_Nm";"fraction_above_rated"; ..
  out_dir+"/motor_torque_proxy_columns.txt");
 mprintf("MOTOR avg-per-wheel proxy: peak %.5f RMS %.5f Nm; rated %.5f Nm. Not a thermal/current certification.\n", ..
  max(torque65),sqrt(mean(torque65.^2)),tau_dinh_muc);
-// A numerical pass is not permission to deploy an unidentified physical plant.
 dat_ap_dung=dat_tong & motor_da_nhan_dang & plant_da_xac_thuc & dau_da_xac_thuc & calibration_da_xac_thuc;
 csvWrite([bool2s(co_measurement_plan),bool2s(calibration_da_xac_thuc),encoder_ppr, ..
  bool2s(plant_da_xac_thuc)],out_dir+"/calibration_acceptance.csv");
@@ -1381,8 +1210,6 @@ csvWrite([T65' E65'],out_dir+"/imu_va_pwm_65s.csv");
 csvWrite([Tp' Yp' Fp' Up'],out_dir+"/tuning_gd1_ba_lan_day.csv");
 csvWrite([K, bool2s(dat65),bool2s(dat_day),bool2s(dat_ben),bool2s(dat_h), ..
  xpk,xend,vend,ess65,tsp,dx_h,dth_h],out_dir+"/tuning_gd1_ket_luan.csv");
-
-// 5. DO THI DU THOI GIAN THAT; theta la goc THAT, khong phai theta IMU.
 if do_plot then
  f1=scf(1); clf(f1); f1.figure_size=[1000 600];
  plot(1:size(R,1),log10(1+R(:,6)),"b."); plot(best,log10(1+R(best,6)),"rp");
@@ -1441,8 +1268,7 @@ if do_plot then
   end
  end
 end
-end // cac ho so duoc chon: dau cu va/hoac dau chuan hoa
-// Keep the caller's output root for the next Execute; profile folders must not nest.
+end
 out_dir=thu_muc_goc;
 if isdef("K_retest") then K_retest=[]; end
-end // ~kiem_tra_khai_bao
+end

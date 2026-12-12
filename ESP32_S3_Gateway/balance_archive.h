@@ -2,16 +2,11 @@
 #include <FFat.h>
 #include <esp_partition.h>
 #include "balance_journal.h"
-/* Flash work never holds captureMutex or runs on the web task. At most four
- * archives; no automatic deletion. Existing nonblank/unmountable FAT is left
- * untouched. Committed CRC batches are best-effort recovery, not a power UPS. */
 static SemaphoreHandle_t archiveMutex;
 static uint8_t *archiveBuffer;
 static volatile uint32_t archiveGeneration=0,archiveSaved=0,archiveError=0;
-/* f_mkfs trên 9,9 MB mất hàng chục giây, nên web task chỉ xếp hàng yêu cầu. Archive
- * task sở hữu lời gọi: HTTP trả về ngay và bấm hai lần không thể xếp hai lần format. */
 static volatile bool archiveFormatRequest=false;
-static volatile uint8_t archiveFormatState=0; /*0 idle,1 queued,2 running,3 ok,4 failed*/
+static volatile uint8_t archiveFormatState=0;
 static bool archiveMounted=false;
 struct ArchiveEntry{char name[40];uint32_t frames;bool partial;};
 static ArchiveEntry archiveEntries[4];static volatile unsigned archiveCount=0;
@@ -29,8 +24,6 @@ static bool archiveReadChunk(File &f,uint32_t index,JournalChunk &c){
 }
 static bool archiveOpenHeader(File &f,JournalHeader &h){return f.read((uint8_t*)&h,sizeof(h))==sizeof(h)&&journalHeaderValid(h,sizeof(BalanceFrame));}
 static bool archiveFormatNow();
-/* Listing only needs frame counts: walk chunk headers, never the 6 kB payload.
- * A torn tail still marks the archive partial; export re-validates every chunk. */
 static uint32_t archiveWalkFrames(File &f,bool &partial){
  uint32_t frames=0,index=0;
  while(f.available()>=(int)sizeof(JournalChunk)){
@@ -51,7 +44,6 @@ static void archiveScan(){
   if(f.isDirectory()){f.close();continue;}
   JournalHeader h;ArchiveEntry e={};
   if(archiveOpenHeader(f,h)){
-   /* FFat returns the full path here; the page requests a bare file name. */
    const char *full=f.name(),*base=strrchr(full,'/');base=base?base+1:full;
    snprintf(e.name,sizeof(e.name),"%s",base);
    e.frames=archiveWalkFrames(f,e.partial);
@@ -78,7 +70,6 @@ static void archiveTask(void *){
  File file;uint32_t generation=0xffffffffU,source=0,index=0;int entry=-1;
  for(;;){
   if(archiveFormatRequest){
-   /* Never format while the vehicle balances: the RAM log is the only copy. */
    xSemaphoreTake(captureMutex,portMAX_DELAY);
    bool driving=balanceSeen&&(balanceLatest.state==3||balanceLatest.state==7)&&millis()-balanceReceived<500;
    xSemaphoreGive(captureMutex);
@@ -103,12 +94,6 @@ static void archiveTask(void *){
    xSemaphoreTake(archiveMutex,portMAX_DELAY);if(file)file.close();archiveCurrentName[0]=0;xSemaphoreGive(archiveMutex);
    generation=gen;source=0;index=0;entry=-1;archiveSaved=0;
   }
-  /* Khong ghi Flash khi xe dang can bang/chay.
-   * Da do duoc hai nguyen nhan reset ESP32: 8 log reset=brownout, 1 log
-   * reset=interrupt_watchdog. Moi lan ghi Flash la mot
-   * cua so cache bi tat va la luc FAT de bi hong neu nguon sut -> archive_error=1.
-   * Vi vay trong luc chay chi giu log trong RAM (du ~6 phut), va ghi Flash MOT LAN
-   * khi da dung (settled). Trang web cung chi cho tai log sau khi STOP. */
   if(count>source&&settled&&!live&&!archiveError){
    xSemaphoreTake(archiveMutex,portMAX_DELAY);
    if(entry<0){
@@ -116,7 +101,7 @@ static void archiveTask(void *){
     else if(FFat.freeBytes()<1500*1024)archiveError=3;
     else{
      char path[64];snprintf(path,sizeof(path),"/twip-net1/b%08lu_g%04lu.bin",(unsigned long)gatewayBootId,(unsigned long)gen);
-     if(FFat.exists(path))archiveError=4; // never truncate an older capture
+     if(FFat.exists(path))archiveError=4;
      else{
       file=FFat.open(path,FILE_WRITE);
       JournalHeader h={};h.magic=JOURNAL_MAGIC;h.version=1;h.frame_bytes=sizeof(BalanceFrame);
@@ -133,7 +118,6 @@ static void archiveTask(void *){
    if(!archiveError){
     unsigned n=(unsigned)fmin(JOURNAL_BATCH,count-source);
     xSemaphoreTake(captureMutex,portMAX_DELAY);
-    // A clear can occur between the first snapshot and this copy. Do not mix captures.
     if(archiveGeneration!=generation||balanceCount<source+n){xSemaphoreGive(captureMutex);xSemaphoreGive(archiveMutex);continue;}
     snprintf(info.meta,sizeof(info.meta),"%s",balanceMeta);snprintf(info.stop,sizeof(info.stop),"%s",gatewayStopRecord);
     info.captured=balanceCount;info.crc_errors=balanceCRC;info.gaps=balanceGaps;info.overflow=balanceOverflow;info.resets=balanceResets;
@@ -167,30 +151,20 @@ static void archiveAttach(){
 static void archiveBegin(){
  archiveError=1;
  if(!archiveCreateResources()){archiveError=5;return;}
- /* Only the first64kB decides whether this partition has ever been
-  * formatted. The old probe read all9.9MB (20 224 flash reads +2 528 delay(1))
-  * on every boot whose mount failed - and on this unit the mount has failed
-  * every boot since the volume was corrupted (archive_error=1 in all8 logs),
-  * so every power-on paid seconds of cache-disabled flash reads while the
-  * STM32 could already be balancing. A formatted FFat volume always has its
-  * wear-levelling sector map in the first sector, so64kB is decisive. */
  if(archiveMount(false))archiveAttach();
  else if(archivePartitionBlank(65536)&&archiveMount(true))archiveAttach();
  if(!archiveMounted)archiveError=1;
  if(xTaskCreatePinnedToCore(archiveTask,"logArchive",8192,nullptr,1,nullptr,0)!=pdPASS)archiveError=5;
 }
-/* Explicit operator recovery for a volume that cannot mount (archiveError=1).
- * Destructive by design: only the page may request it, after the operator has
- * downloaded what is still readable. */
 static bool archiveFormatNow(){
  if(!archiveCreateResources()){archiveError=5;return false;}
  xSemaphoreTake(archiveMutex,portMAX_DELAY);
- if(archiveMounted){FFat.end();archiveMounted=false;} // f_mkfs needs the volume unmounted
+ if(archiveMounted){FFat.end();archiveMounted=false;}
  bool ok=archiveMount(true);
  if(ok&&!FFat.exists("/twip-net1")&&!FFat.mkdir("/twip-net1"))ok=false;
  if(ok){
   archiveScan();archiveError=0;archiveSaved=0;archiveCurrentName[0]=0;
-  archiveGeneration++; // the writer task opens a fresh archive
+  archiveGeneration++;
  } else archiveError=1;
  xSemaphoreGive(archiveMutex);
  return ok;

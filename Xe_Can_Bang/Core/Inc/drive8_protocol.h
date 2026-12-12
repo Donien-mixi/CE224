@@ -1,8 +1,6 @@
 #pragma once
 #include <stdint.h>
 #include <string.h>
-/* Body excludes '*'. v and turn: -1,0,+1; left=positive body yaw.
- * MOVE8 has a distinct name so old integer/PWM steer cannot be misread. */
 typedef struct {int direction,turn;uint32_t epoch,sequence,preset,sharp;} Drive8Packet;
 static inline int Drive8_Uint(const char **p,uint32_t *value,int zero_ok){
  const char *s=*p;uint32_t n=0;

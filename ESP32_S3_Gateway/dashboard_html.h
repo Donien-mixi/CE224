@@ -1,7 +1,5 @@
 #pragma once
 #include "firmware_build.h"
-/* UI-only redesign (2026-10-24): markup and CSS replaced. Command, gating,
- * telemetry and logging logic below are unchanged from RT5/NET2. */
 const char DASHBOARD_HTML[] PROGMEM=R"dash(
 <!doctype html><html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">

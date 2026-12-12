@@ -1,4 +1,3 @@
-// Requested-speed feasibility only; never changes firmware speed presets.
 here=get_absolute_file_path("speed_limits_cli.sce");root=here+"../";
 exec(here+"cases.sce",-1);
 link(here+"motion_rt5.dll",["twip_motion_reference";"twip_motion_control";"twip_motion_set_speed";"twip_motion_impact";"twip_motion_cancel_fault"],"c");

@@ -1,4 +1,3 @@
-// Fixed plant uncertainty envelope; controller never reads these truth coefficients.
 catalog_nominal_cases=[1 1 1 1 0.003 0.003 3 -1 1 1 0 0.1 0 11.7 1 1 0.6 0 1 0; ..
 0.95 1.05 1 1 0.003 0.003 3 -1 1 1 0 0.1 0 11.7 1 1 0.6 0 1 0; ..
 1.05 0.95 1 1 0.003 0.003 3 -1 1 1 0 0.1 0 11.7 1 1 0.6 0 1 0; ..

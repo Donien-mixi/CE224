@@ -1,8 +1,5 @@
 #include "balance_recovery.h"
 #define API __declspec(dllexport)
-/* The100ms overspeed evidence lives in BalanceRecovery.overspeed in the firmware.
- * The Scilab state vector has no free slot, so the harness keeps it in a static
- * that survives the per-tick call. */
 static uint16_t harness_overspeed;
 API void twip_push_guard(double *in,double *state,double *out) {
     BalanceRecovery s={.started_ms=(uint32_t)state[0],.stable=(uint16_t)state[1],

@@ -1,7 +1,5 @@
 #ifndef PHASE1_CATALOG_CONTROL_H
 #define PHASE1_CATALOG_CONTROL_H
-/* Causal 200Hz control law, HAL independent. Units: m, s, rad, N, Nm.
- * Candidate only. No plant truth, measured VM or motor current is available. */
 #include <math.h>
 #include "phase1_catalog_params.h"
 static inline float cat_clip(float a,float b){return fmaxf(-b,fminf(b,a));}

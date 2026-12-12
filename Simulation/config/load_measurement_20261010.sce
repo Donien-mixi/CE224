@@ -1,6 +1,3 @@
-// Reproducible inputs from analyze_measurement_plan.py. No firmware is changed.
-// IMU offsets/six-face alignment are NOT accepted: nominal is a conditional
-// post-calibration model; residual offsets are explicitly stressed below.
 measurement_root=simulation_root+"data/processed/measurement_20261010/";
 ten_log="20261010_plan56";
 DH=csvRead(measurement_root+"static_initial.csv",",");
@@ -8,7 +5,7 @@ ih=(1:size(DH,1))';
 imu_static_pitch=atan(DH(:,13),DH(:,15))/deg;
 imu_static_gyro=DH(:,11)/16.4;
 hw_bias_y=mean(imu_static_gyro);
-imu_bias_residual=0; // ASSUMES applying the measured static bias in firmware later.
+imu_bias_residual=0;
 imu_noise_pitch=stdev(imu_static_pitch); imu_noise_gyro=stdev(imu_static_gyro);
 DW=csvRead(measurement_root+"static_warm.csv",",");
 imu_post_pitch=atan(DW(:,13),DW(:,15))/deg; imu_post_gyro=DW(:,11)/16.4;
@@ -32,10 +29,7 @@ if co_faces_retry then
 end
 measurement_running_pwm=mean(-MC(:,4)./MC(:,3));
 co_log_tinh=%t;co_motor_bench=%t;
-// All56 completed; two one-frame transport gaps. Initial-static and all motor
-// records are complete. Exact six-face calibration is still rejected.
 log_day_du=%f;motor_da_nhan_dang=%t;plant_da_xac_thuc=%f;
-// Old operator direction confirmation + new integrated gyro/acc correlation .99838.
 dau_da_xac_thuc=motor_sign_da_xac_thuc & imu_acc_sign_thuc==-1;
 calibration_da_xac_thuc=%f;
 mprintf("\n=== NEW 56-JOB DATASET 10/10: 271184 rows, 2 isolated transport gaps ===\n");

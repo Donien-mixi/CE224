@@ -7,7 +7,7 @@ static uint32_t gatewayBootId,gatewayResetReason,gatewayLoopGapMax;
 static uint32_t gatewayWsConnected,gatewayWsDisconnected;
 static portMUX_TYPE wifiHealthMux=portMUX_INITIALIZER_UNLOCKED;
 static uint32_t gatewayApConnect,gatewayApDisconnect,gatewayApStop,gatewayApReason;
-static char gatewayStopRecord[128]={}; // always copied under captureMutex
+static char gatewayStopRecord[128]={};
 static const char *gatewayResetText(uint32_t r){
  switch(r){case ESP_RST_POWERON:return "power_on";case ESP_RST_BROWNOUT:return "brownout";
  case ESP_RST_PANIC:return "panic";case ESP_RST_TASK_WDT:return "task_watchdog";
@@ -27,14 +27,6 @@ static void gatewayHealthBegin(){
   portEXIT_CRITICAL(&wifiHealthMux);
  });
 }
-/* chan song va chat luong duong lenh.
- * ESP32-S3 chi co radio 2.4GHz (khong co 5GHz); AP chay HT20 o kenh 1..13 - nen
- * Wi-Fi, Bluetooth/BLE, camera 2.4GHz va lo vi song deu nam cung bang. Hai so do
- * duoi day la cach duy nhat de phan biet "nhieu song" voi "song yeu":
- *   rssi = dBm cua dien thoai dang dieu khien (cang gan 0 cang tot; < -70 la yeu)
- *   phy  = 1/2/3 = dien thoai dang o 11b/11g/11n. Bi rot xuong 11b la dau hieu
- *          song xau hoac nhieu, va moi khung lenh cham di rat nhieu.
- * Cap nhat tu loop() moi ~2s bang esp_wifi_ap_get_sta_list() (re, khong chan). */
 static int8_t gatewayClientRssi=0;
 static uint8_t gatewayClientPhy=0;
 static void gatewayPollClient(){

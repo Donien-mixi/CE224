@@ -1,9 +1,3 @@
-/* Native implementation of ONE control interval, identical to the Scilab
- * implicit endpoint/midpoint loops. Physical parameters and control stay in
- * the .sce model. No tuning, random numbers or hidden parameter changes here.
- * Build: gcc -O2 -shared -static-libgcc -o twip_integrate.dll twip_integrate.c
- * Deliberately no -ffast-math: numerical comparisons are part of validation.
- */
 #include <math.h>
 #ifdef _WIN32
 #define API __declspec(dllexport)

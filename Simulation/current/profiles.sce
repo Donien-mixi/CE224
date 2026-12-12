@@ -1,7 +1,4 @@
-// One catalog for continuing the two-bug campaign. None is a firmware release.
-// Variant: screen/refinement/recovery/settle/blend/combined/validation.
 if ~or(bugfix_variant==["screen","refinement","recovery","settle","blend","combined","validation"]) then error("Unknown two-bug experiment variant");end
-// Cases: gainsL/R,frictionL/R,tauL/R,delay,loadTime,loadL/R,pushN,width,reference.
 bugfix_cases=[1 1 1 1 .003 .003 3 -1 1 1 0 .1 0; ..
  .95 1.05 1 1 .003 .003 3 -1 1 1 0 .1 0;1.05 .95 1 1 .003 .003 3 -1 1 1 0 .1 0; ..
  .9 1.1 1.1 .9 .003 .006 3 8 1.2 1 0 .1 0; ..

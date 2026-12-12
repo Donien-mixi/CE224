@@ -1,12 +1,8 @@
-// Own implementation of discrete state feedback and balance-priority allocation.
-// This is an experiment, not a firmware release. No truth state enters control.
 function cfg=literature_design(P,Btrack,Iz,q,R,alpha,lead,friction_fraction,emf_fraction)
  M=[P.Meq+P.m,P.m*P.l;P.m*P.l,P.I+P.m*P.l^2];
  grav=M\[0;P.m*P.g*P.l];force=M\[1;-P.r];
  A=zeros(4,4);A(1,2)=1;A(3,4)=1;A([2 4],3)=grav;
  B=zeros(4,1);B([2 4])=force;
- // Partial cancellation retains passive motor damping. The residual is included
- // in the design, instead of treating delayed encoder feedback as ideal force.
  ce=P.Fstall*mean(1 ./ P.drive_vnl);
  A=A+B*[0,-(1-emf_fraction)*ce,0,(1-emf_fraction)*ce*P.r];
  Z=expm([A B;zeros(1,5)]*.005);Ad=Z(1:4,1:4);Bd=Z(1:4,5);
@@ -20,7 +16,6 @@ function cfg=literature_design(P,Btrack,Iz,q,R,alpha,lead,friction_fraction,emf_
   "yawKi",Iz*3,"yawIcap",.04,"yawCap",.08,"forceCap",P.Fmax);
 endfunction
 function [L,R,state]=literature_control(phi,gyro,xenc,vLR,delta,state,c,dt)
- // Encoder is wheel rotation relative to body, not axle world displacement.
  theta=phi+c.lead*gyro;
  vx=mean(vLR)+c.r*gyro;x=xenc+c.r*(phi-state(2));
  omega=gyro;
@@ -35,7 +30,6 @@ function [L,R,state]=literature_control(phi,gyro,xenc,vLR,delta,state,c,dt)
  nextI=max(-c.yawIcap,min(c.yawIcap,state(1)+c.yawKi*psi*dt));
  yaw=max(-c.yawCap,min(c.yawCap,-c.yawKp*psi-c.yawKd*rate-nextI));
  [L,R,actualYaw]=literature_allocate(desired,yaw,vLR,c);
- // Conditional integration: freeze when allocation cannot provide requested turn.
  unsat=-c.yawKp*psi-c.yawKd*rate-nextI;
  if abs(unsat-actualYaw)<.0001 | (unsat-actualYaw)*psi>0 then state(1)=nextI;
  else
@@ -44,8 +38,6 @@ function [L,R,state]=literature_control(phi,gyro,xenc,vLR,delta,state,c,dt)
  end
 endfunction
 function [L,R,actualYaw,actualTotal]=literature_allocate(total,yaw,vLR,c)
- // Nominal inverse actuator, fixed across all perturbed truth-model cases.
- // Only measured no-load slopes are available; friction/loaded force uncertain.
  loss=zeros(2,1);capacity=c.fs*c.voltage;
  for j=1:2
   direction=1;if vLR(j)<0 then direction=2;end

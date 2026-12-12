@@ -1,5 +1,3 @@
-// Anchors from user's exact supplier sheet; bridge bounds from Allegro A4950.
-// Not serial-number-specific identification, and NOT a measured electrical tau.
 function [P,catalog]=catalog_motor(P,curves,vm,bridge_r)
  rated=.4*9.80665/100;omega0=280*2*%pi/60;omegar=215*2*%pi/60;
  netstall=rated/(1-omegar/omega0);rm=12/1.8;beta=rm/(rm+bridge_r);
@@ -7,8 +5,6 @@ function [P,catalog]=catalog_motor(P,curves,vm,bridge_r)
  emstall=netstall/(1-frac);kin=emstall*frac;
  P.Fstall=2*emstall*beta/P.r;P.Fmax=P.Fstall*vm/12;P.voltage=vm/12;
  P.Tkin=2*kin;P.Tstat=P.Tkin*(175/offset);
- // Retain measured relative direction slopes, scale their arithmetic mean to
- // the catalog's 280rpm no-load point with inferred running friction.
  ratios=curves(:,1)/mean(curves(:,1));base=omega0*P.r*emstall/netstall;
  P.drive_vnl=[ratios(1) ratios(2);ratios(3) ratios(4)]*base;
  P.directional=%t;P.vnl=base;

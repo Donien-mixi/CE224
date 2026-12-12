@@ -1,4 +1,3 @@
-// Self-contained baseline: no dependency on historical logs/reports or generated builds.
 simulation_root=get_absolute_file_path("run_team.sce")+"../";
 exec(simulation_root+"scripts/new_run.sci",-1);
 exec(simulation_root+"config/run_settings.sce",-1);
@@ -29,7 +28,6 @@ try
   if size(team_adaptive_imu,"*")>0 then Sc.adaptive_imu=team_adaptive_imu;end
  end
  Sc=nhieu_co_dinh(Sc,team_seed);
- // The model declaration prints nominal P. Record the actual per-run overrides.
  csvWrite([Pc.Fstall,Pc.Fmax,Pc.Tstat,Pc.Tkin,Pc.tau,Sc.sensor_delay_ticks,Sc.nsub,Sc.imu_odr],out+"/effective_dynamic_parameters_used.csv");
  mputl("Fstall_N,Fmax_N,Tstatic_Nm,Tkinetic_Nm,force_tau_s,extra_sensor_delay_ticks,substeps,effective_IMU_refresh_Hz",out+"/effective_dynamic_parameters_columns.txt");
  mprintf("ACTUAL per-run effective overrides: Fmax %.5fN, Tstat %.6fNm, tau %.2fms, extra delay %.1fms, nsub%d. NOT independent hardware measurements.\n",Pc.Fmax,Pc.Tstat,1000*Pc.tau,1000*Sc.sensor_delay_ticks*Sc.Ts,Sc.nsub);
@@ -37,8 +35,6 @@ try
  [T,Y,F,U,E]=mo_phong(Pc,team_pid,Sc,kf);
  have_equivalent=%f;
  if size(team_compare_equivalent_reference_deg,"*")>0 then
-  // Same physical/controller/noise assumptions; reference error is unmeasured.
-  // Do NOT interpret this as a newly calibrated BMI160 zero or measured CG.
   Se=Sc;de=team_compare_equivalent_reference_deg;
   Se.angle_model(2)=Se.angle_model(2)+de;
   Se.th0=Se.th0+de/Se.angle_model(1)*deg;

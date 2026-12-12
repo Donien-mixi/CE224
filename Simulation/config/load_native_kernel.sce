@@ -1,4 +1,3 @@
-// Optional accelerator; missing library falls back to the same Scilab equations.
 native_available=%f;
 native_path=simulation_root+"tools/twip_integrate.dll";
 if isfile(native_path) then

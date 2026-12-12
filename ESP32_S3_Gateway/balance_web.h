@@ -1,5 +1,4 @@
 #pragma once
-// Included after measurement_web.h, using its bounded socket writer.
 static int balanceRow(char *out,size_t n,const BalanceFrame &f) {
   return snprintf(out,n,"%lu,%lu,%u,%u,%u,%u,%u,%d,%d,%ld,%ld,%d,%d,%d,%d,%d,%d,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%u,%u,%u,%.4f,%.6f,%.6f,%lu,%u,%d,%.6f,%.6f,%d,%lu,%lu",
     (unsigned long)f.sequence,(unsigned long)f.t_ms,f.dt_us,f.execution_us,f.state,f.ready,f.fault,
@@ -74,8 +73,6 @@ void setupBalanceRoutes() {
     xSemaphoreGive(captureMutex);
     String status=String(reply);status.remove(status.length()-1);
     status+=",\"owner\":"+String(controlOwner)+",\"owner_token\":"+String(controlOwner>=0?controlTokens[controlOwner]:0)+",\"control_revision\":"+String(controlRevision)+",\"drive_epoch\":"+String(controlDriveEpoch)+",\"stop_source\":\""+String(controlLastStop)+"\"";
-    /* A page that lost the gateway must be able to say "the ESP32 restarted",
-     * not "the STM32 stopped sending". */
     status+=",\"boot_id\":"+String(gatewayBootId)+",\"uptime_ms\":"+String(millis())+",\"reset_reason\":\""+String(gatewayResetText(gatewayResetReason))+"\",\"ws_clients\":"+String(webSocket.connectedClients())+"}";
     server.sendHeader("Cache-Control","no-store");server.send(200,"application/json",status);
   });
@@ -106,10 +103,6 @@ void setupBalanceRoutes() {
     else if(!idle) message="Dừng motor và chờ mẫu STM32 mới rồi thử lại.";
     else if(usable) message="Vùng log Flash đang dùng được; không cần định dạng.";
     if(message.length()) {server.send(409,"application/json",String("{\"message\":\"")+message+"\"}");return;}
-    /* RT23: queue the format instead of running9.9MB f_mkfs on the web task. The
-     * old call blocked this request for tens of seconds (and an operator retry
-     * could start a second format), which is indistinguishable from a dead page
-     * and loses the RAM log if the gateway restarts mid-format. */
     archiveFormatRequest=true;archiveFormatState=1;
     server.send(202,"application/json",String("{\"message\":\"")+
       "Đã xếp lịch định dạng lại vùng log Flash. Quá trình chạy trong tác vụ lưu (10-60 giây); giữ trang mở và xem archive_ready trong /status chuyển sang true, archive_format=3 là xong, 4 là lỗi."+"\"}");
@@ -127,7 +120,6 @@ void setupBalanceRoutes() {
     header+=balanceMeta;
 #ifdef ARDUINO
     header+="\n# GATEWAY_NET1 build="+String(TWIP_WEB_BUILD)+" boot="+String(gatewayBootId)+" reset="+String(gatewayResetText(gatewayResetReason))+" heap_min="+String(ESP.getMinFreeHeap())+" archive_saved="+String((unsigned long)archiveSaved)+" archive_error="+String((unsigned long)archiveError)+"\n";
-    /* RT42: radio evidence travels with the log: AP channel, the charged phone's RSSI and the rate mode it negotiated. This is what separates "interference" from "too far". */
     header+="# RADIO ch="+String(gatewayApChannel)+" rssi="+String((int)gatewayClientRssi)+" phy="+String(gatewayPhyText(gatewayClientPhy))+" ws_joins="+String((unsigned long)gatewayWsConnected)+" ws_leaves="+String((unsigned long)gatewayWsDisconnected)+" ap_joins="+String((unsigned long)gatewayApConnect)+" ap_leaves="+String((unsigned long)gatewayApDisconnect)+" ap_reason="+String((unsigned long)gatewayApReason)+"\n";
 #endif
 header+="\n# RT19 HOLD80: third preset is80cm/s (was95). Measured floor slope puts PWM2499 at ~0.96m/s, so95 needed97-99%duty and left no balance authority. Post-turn braking now follows the measured yaw for at most0.6s and then freezes the heading anchor; the old rule required 100ms below0.08rad/s with no bound, so a residual rate kept the anchor chasing the body (log(13)(2): +59deg in4.9s on a straight command). After a release the position anchor is captured once more200ms after the brake silence, when the body is genuinely still; log(13)(2) showed a9cm roll-back after the old early capture, which left a permanent offset and a steady +240PWM push. RT18 motion-ready, blockage evidence, governor, R12 gain/observer/allocator, encoder signs and wiring are unchanged.\n";
@@ -162,8 +154,6 @@ header+="\n# NET21 LINK: boot no longer scans the9.9MB FAT partition when the vo
     header+="# gateway_stop_events_dropped="+String(controlStopOverflow)+"\n";
     header+="seq,t_ms,dt_us,execution_us,state,ready,fault,pwm_l,pwm_r,ticks_l,ticks_r,gx_raw,gy_raw,gz_raw,ax_raw,ay_raw,az_raw,pitch_deg,gyroY_corrected_dps,v_l_mps,v_r_mps,x_encoder_m,control_v_mps,control_theta_deg,control_pwm,control_integral,stm32_drops,controller,control_phase,distance_limit_m,x_ref_m,v_ref_mps,drive_epoch,motion_flags,drive_direction,psi_ref_rad,w_ref_radps,turn_direction,drive_sequence,drive_rx_ms\n";
     xSemaphoreGive(captureMutex);
-    // A raw socket body must have a fixed length, never a chunked HTTP header.
-    // Frames are immutable here: motors stopped, tail complete, new ARM/clear locked.
     char footer[80],row[520];
     int footerLength=snprintf(footer,sizeof(footer),"# END balance rows=%u\n",(unsigned)count);
     size_t bytes=header.length()+(size_t)footerLength;
@@ -189,7 +179,7 @@ header+="\n# NET21 LINK: boot no longer scans the9.9MB FAT partition when the vo
     }
     if(sent&&used)sent=sendMeasurementBytes(client,block,used);
     if(sent)sent=sendMeasurementBytes(client,footer,(size_t)footerLength);
-    if(!sent)client.stop(); // Preserve stored frames so a failed transfer can be retried.
+    if(!sent)client.stop();
     xSemaphoreTake(captureMutex,portMAX_DELAY);balanceDownloading=false;xSemaphoreGive(captureMutex);
   });
 }

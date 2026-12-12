@@ -1,7 +1,4 @@
-// ISOLATED DIAGNOSTIC: no firmware deployment.
 function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
-    // R8 floor logs invalidate the claim that preserved PWM sum validates balance.
-    // Explicit acknowledgement is required for any pitch-only differential diagnostic.
     if isfield(S,"wheel_pair_r8") then
         if ~isfield(S,"allow_unvalidated_pair_diagnostic") then
             error("R8 differential model rejected by floor logs: no yaw/load state. Use explicit diagnostic profile; not hardware validation.");
@@ -13,20 +10,17 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
     use_native=native_available;
     if isfield(S,"native") then use_native=S.native & native_available;end
     if use_native then Ppacked=native_parameters(P);end
-    // Diagnostic only. Normal tuning always keeps real sensor quantization.
     quant_sensor=%t;
     if isfield(S,"quant_sensor") then quant_sensor=S.quant_sensor; end
     rad=%pi/180; N=round(S.tend/S.Ts); h=S.Ts/S.nsub;
     initial_omega=0;if isfield(S,"initial_omega") then initial_omega=S.initial_omega;end
     initial_velocity=0;if isfield(S,"initial_velocity") then initial_velocity=S.initial_velocity;end
     y=[0;initial_velocity;S.th0;initial_omega;0]; Ii=0; vf=0; xhat=0;
-    // Optional restart diagnostics: initial conditions only, never future log
-    // states. Force and absolute attitude remain unknown without extra sensors.
     if isfield(S,"initial_force_N") then y(5)=S.initial_force_N;end
     if isfield(S,"initial_integral_deg") then Ii=S.initial_integral_deg;end
     if isfield(S,"initial_encoder_speed") then vf=S.initial_encoder_speed;end
     if isfield(S,"initial_encoder_position") then xhat=S.initial_encoder_position;end
-    pair_state=[0;0]; // Optional historical R8 command.
+    pair_state=[0;0];
     coupled=%f;if isfield(S,"coupled_pair") then coupled=%t;end
     pair=[0;0;0;0];lz=0;old_drive=[0;0];vfLR=[vf;vf];heading_state=zeros(7,1);heading_limit=8;
     if coupled then
@@ -36,8 +30,6 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
     end
     thhat=S.acc_mult*S.raw_acc_sign*S.th0;
     if isfield(S,"pitch_est0") then thhat=S.pitch_est0;end
-    // Isolated literature experiment. Inputs are sensor/encoder estimates only.
-    // Absent by default: the restored R7 path remains numerically unchanged.
     research=%f;research_state=[0;thhat;0;0];research_irow=1;
     if isfield(S,"research_control") then research=%t;end
     if research & ~coupled then error("Literature control requires the explicitly unvalidated two-wheel plant, not a mean-PWM proxy");end
@@ -46,11 +38,9 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
             research_state=observer_initial(thhat,S.research_control);research_irow=S.research_control.nobs+1;
         end
     end
-    phase=[0.25;-0.25]; // GIA DINH pha encoder hai banh
+    phase=[0.25;-0.25];
     actual_ppr=[S.ppr;S.ppr];
     if isfield(S,"actual_ppr") then actual_ppr=matrix(S.actual_ppr,-1,1); end
-    // Canonical two-wheel column. A row silently broadcasts against travel,
-    // creating four counts/velocities and corrupting the native input packet.
     if size(actual_ppr,"*")<>2 | or(actual_ppr<=0) then error("Expected two positive per-wheel PPR values");end
     cnt_prev=round(-y(3)*actual_ppr/(2*%pi)+phase);
     if ~quant_sensor then cnt_prev=-y(3)*actual_ppr/(2*%pi)+phase; end
@@ -58,31 +48,21 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
     u_prev=0; n=N+1;
     if isfield(S,"initial_drive") then u_prev=S.initial_drive;end
     T=zeros(1,n); Y=zeros(5,n); F=zeros(1,n); U=zeros(1,n); Y(:,1)=y;
-    // Raw accel pitch = raw_acc_sign*theta; raw gyroY = -raw_acc_sign*omega.
-    // Run7 slow tilts verify raw_acc_sign=-1, raw gyroY positive on forward tilt.
-    // BMI160 0x28: ODR100Hz; BWP normal: acc40.5Hz/gyro39.9Hz.
-    // LPF bac 1 khop cutoff la XAP XI, khong phai ham truyen Bosch da do.
     la=[S.raw_acc_sign*P.g*sin(y(3));P.g*cos(y(3))]; lg=0;
     acc_hold=atan(la(1),la(2)); gyro_hold=0;
     if isfield(S,"initialize_sensor_rate") then
         if S.initialize_sensor_rate then lg=-S.raw_acc_sign*initial_omega;gyro_hold=lg;end
     end
-    // Explicit observation delay envelope. This is NOT a measured Bosch delay.
-    // Floor logs reject the previous zero-extra-delay nominal model; fit/stress
-    // scripts vary this parameter without changing geometry or sensor signs.
     sensor_delay_ticks=0;
     if isfield(S,"sensor_delay_ticks") then sensor_delay_ticks=S.sensor_delay_ticks;end
     imu_norm2=1;norm_queue=ones(1,sensor_delay_ticks+1);
     acc_queue=ones(1,sensor_delay_ticks+1)*acc_hold;
     gyro_queue=ones(1,sensor_delay_ticks+1)*gyro_hold;
-    // Datasheet scales and ODR tolerance; controller still assumes nominal scales.
     acc_gain=[1;1]; gyro_gain=1; imu_odr=100; acc_bias_g=[0;0];
     if isfield(S,"acc_gain") then acc_gain=S.acc_gain;end
     if isfield(S,"gyro_gain") then gyro_gain=S.gyro_gain;end
     if isfield(S,"imu_odr") then imu_odr=S.imu_odr;end
     if isfield(S,"acc_bias_g") then acc_bias_g=S.acc_bias_g;end
-    // Sensor quantization occurs BEFORE subtracting the calibrated gyro bias.
-    // Keep its ADC phase, rather than re-quantizing a zero-mean log at zero bias.
     gyro_adc_bias=0;
     if isfield(S,"gyro_adc_bias") then gyro_adc_bias=S.gyro_adc_bias;end
     imu_period=1/imu_odr;
@@ -111,15 +91,13 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
         E=[E;zeros(5,n)];
     end
     push_state=zeros(7,1);motion_state=zeros(29,1);motion_word=0;push_fault=0;push_events=[];motion_events=[];governor_events=[];driver_cancelled=%f;last_plan_wanted=0;last_plan_turn=0;sent_turn=0;
-    external_stopped=%f; // Latched gateway/operator STOP, independent of PID stability.
+    external_stopped=%f;
     for k=1:N
         t=(k-1)*S.Ts;
         if t+1e-10>=imu_next then
-            // Polling at200Hz: read the latest sample; hold it until next update.
             while imu_next<=t+1e-10
                 imu_next=imu_next+imu_period;
             end
-            // Nhieu chi tao mot lan tren mau MOI, mau cu giu nguyen.
             ca=cos(S.n_th(k)); sa=sin(S.n_th(k));
             a_sensor=acc_gain.*[ca*la(1)+sa*la(2);-sa*la(1)+ca*la(2)]+acc_bias_g*P.g;
             raw_g=a_sensor/P.g;
@@ -141,16 +119,11 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
                 acc_hold=atan(a_sensor(1),a_sensor(2));
                 gyro_hold=gyro_gain*lg+S.n_g(k)+S.gyro_bias*rad;
             end
-            // Empirical installed-angle error, not an inverse firmware correction.
-            // Restrict gain error to measured +/-10deg; hold error outside the range.
-            // This local observation model is superseded once XYZ calibration is valid.
             if isfield(S,"angle_model") then
                 am=S.angle_model;
                 raw_local=max(min(acc_hold/rad,am(5)),am(4));
                 acc_hold=acc_hold+((am(1)-1)*raw_local+am(2))*rad;
             end
-            // Optional slow effective zero/load-bias uncertainty. This is not
-            // a new BMI160 calibration inferred from a closed-loop capture.
             if isfield(S,"angle_bias_drift_deg") then
                 drift_fraction=max(0,min(1,(t-S.angle_bias_drift_start)/S.angle_bias_drift_ramp));
                 acc_hold=acc_hold+S.angle_bias_drift_deg*drift_fraction*rad;
@@ -161,12 +134,9 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
         th_acc=S.acc_mult*acc_queue(1); gyro=S.gyro_sign*gyro_queue(1);
         alpha=S.imu_alpha;
         if recovering & isfield(S,"recovery_alpha") then alpha=S.recovery_alpha;end
-        // Diagnostic adaptive weighting: reduce accel correction during rotation
-        // or large innovation. No signal is replaced by recorded future angles.
         if isfield(S,"adaptive_imu") then
             cfg=S.adaptive_imu;pred=thhat+gyro*S.Ts;
             enable_adaptive=%t;
-            // Optional catch-only gate preserves fixed R7 filtering near upright.
             if size(cfg,"*")>=4 then
                 risk=abs(thhat/rad);
                 if size(cfg,"*")>=5 & thhat*gyro>0 then risk=max(risk,abs(thhat/rad+cfg(5)*gyro/rad));end
@@ -175,7 +145,6 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
             if enable_adaptive & (abs(gyro/rad)>cfg(1) | abs((th_acc-pred)/rad)>cfg(2)) then alpha=cfg(3);end
         end
         thhat=alpha*(thhat+gyro*S.Ts)+(1-alpha)*th_acc;
-        // Cat theo GOC UOC LUONG nhu FSM; 45do that la gioi han mo hinh.
         if abs(thhat)>=65*rad then n=k; break; end
         travel=[y(1);y(1)];
         if coupled then travel=travel+[-1;1]*S.coupled_pair(1)*pair(1)/2;end
@@ -186,8 +155,6 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
         delta=((count(2)-cnt_zero(2))-(count(1)-cnt_zero(1)))*(2*%pi*P.r/S.ppr);
         vraw=mean(vrLR);cnt_prev=count;
         vf=(1-S.enc_beta)*vraw+S.enc_beta*vf; xhat=xhat+vf*S.Ts;
-        // RT16 supervisor uses the same count position as the R12 observer.
-        // Opt in for new studies; archived RT15/older runs keep their frame.
         if isfield(S,"supervisor_count_position") then
             if S.supervisor_count_position then xhat=mean(count-cnt_zero)*(2*%pi*P.r/S.ppr);end
         end
@@ -213,12 +180,9 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
                 if t>=S.motion_plan(j,1) & t<S.motion_plan(j,2) then wanted=S.motion_plan(j,3);if size(S.motion_plan,2)>=4 then wanted_turn=S.motion_plan(j,4);end;end
             end
             publish=%t;if isfield(S,"motion_freeze_at") then publish=t<S.motion_freeze_at;end
-            // Match the actual UI: REC1 alone does not cancel a physical hold.
-            // A closed command/readiness gate does; only a new gesture resumes.
             changed=wanted<>last_plan_wanted | wanted_turn<>last_plan_turn;
             if changed then driver_cancelled=%f;end
             last_plan_wanted=wanted;last_plan_turn=wanted_turn;
-            // The production browser refreshes the latest hold/neutral every20ms.
             if publish & (modulo(k-1,4)==0 | changed) then
                 if (wanted<>0 | wanted_turn<>0) & bitand(uint16(motion_state(10)),uint16(1))==0 then driver_cancelled=%t;end
                 sent_direction=wanted;sent_turn=wanted_turn;if driver_cancelled then sent_direction=0;sent_turn=0;end
@@ -240,7 +204,7 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
             if motion_result(30)<>1 then error("Invalid motion reference");end
             cancel_fault=call("twip_motion_cancel_fault",[xhat;t*1000],1,"d",motion_state,2,"d","out",[1,1],3,"d");
             if cancel_fault<>0 then push_fault=cancel_fault;push_events=[push_events;t,0,25,.8,.3,cancel_fault];n=k;break;end
-            S.research_control.motion_ref=[motion_state(1);motion_state(2);motion_state(17);motion_state(18);1]; // legacy yaw_mode=1 (unchanged)
+            S.research_control.motion_ref=[motion_state(1);motion_state(2);motion_state(17);motion_state(18);1];
             motion_events=[motion_events;t,motion_state(1:2)',motion_state([10 11 12 13 14 17 18 19 21 22 24 26 29])'];
             if isfield(S,"governor_trace") then
                 if S.governor_trace then
@@ -248,9 +212,7 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
                     governor_events=[governor_events;t,gg'];
                 end
             end
-            S.push_diagnostic_limits=push_result([8 10 9]); // angle, distance, speed
-            // Optional scenario override for the acceptance ceiling. The firmware uses
-            // the1.12m/s MAX envelope for preset2, not the ordinary0.8m/s limit.
+            S.push_diagnostic_limits=push_result([8 10 9]);
             if isfield(S,"trial_speed_ceiling") then S.push_diagnostic_limits(3)=S.trial_speed_ceiling;end
             push_events=[push_events;t,push_state(6),push_result(8:11)'];
             if push_fault<>0 then n=k;break;end
@@ -276,8 +238,6 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
         ev=v_cmd-vf;
         outer_limit=S.tilt_max;
         if isfield(S,"capture_authority") then outer_limit=capture_tilt_limit(thhat/rad,S.capture_authority);end
-        // Optional floor revision: slow integral only after capture, with bounded
-        // angle authority and conditional integration at theta saturation.
         integral_limit=10;integrate=%t;
         if isfield(S,"integral_limit") then integral_limit=S.integral_limit;end
         if isfield(S,"integral_start") then integrate=t>=S.integral_start;end
@@ -293,8 +253,6 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
         if recovering then
             blend=1;
             if isfield(S,"recovery_blend") then
-                // Return toward the R7 gains once mean drift disappears, rather
-                // than requiring a high-gain oscillation to satisfy quiet gates.
                 blend=min(1,abs(recovery_vmean)/.08);
                 if t-recovery_enter_time<.15 then blend=1;end
             end
@@ -320,8 +278,6 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
             [outL,outR,pair_state,pair_ff]=wheel_pair_r8(outL,outR,0,0,pair_state,S.wheel_pair_r8);
         end
         if external_stopped then
-            // Mirror firmware Motor_Stop: both PWM=0 selects electrical brake.
-            // No modeled hand catch; post-STOP falling cannot identify the PID.
             outL=0;outR=0;pwm=0;Ii=0;theta_t=0;v_cmd=0;
             if research then research_state(research_irow)=0;heading_state(2)=0;end
         end
@@ -350,14 +306,9 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
             end
         end
         command=S.motor_sign*(outL+outR)/(2*2499);
-        // Optional per-wheel loaded-effort sensitivity, NOT a fitted torque model.
-        // Unlike a pure PWM average, unequal gains/losses expose pitch/yaw coupling.
-        // Additional losses are residual uncertainties; existing P.Tstat/Tkin remain.
         if isfield(S,"pair_effort_probe") then
             command=S.motor_sign*pair_effort_probe(outL,outR,S.pair_effort_probe)/2499;
         end
-        // Probe coupling from differential assist with unequal wheel force gains.
-        // Common equivalent PWM is a scenario input, not an identified force bound.
         if isfield(S,"mean_pwm_bias") & ~external_stopped then
             if outL<>0 | outR<>0 then command=command+S.motor_sign*S.mean_pwm_bias/2499;end
         end
@@ -374,7 +325,6 @@ function [T,Y,F,U,E]=mo_phong(P,K,S,kf)
             [y,la,lg,fsum]=native_interval(y,la,lg,Ppacked,S,t,command,u_prev);
         else
         for j=1:S.nsub
-            // Tach tai thoi diem PWM cap nhat: khong lam tron 0.35ms thanh h.
             ta=(j-1)*h; tb=j*h; cuts=[ta tb];
             if ta<S.latency & S.latency<tb then cuts=[ta S.latency tb]; end
             for ic=1:length(cuts)-1
