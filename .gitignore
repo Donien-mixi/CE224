@@ -23,6 +23,8 @@ ESP32_S3_Gateway/.ESP32_S3_Gateway.ino.*.tmpdir/
 # Dấu "/" ở đầu để chỉ chặn đúng hai thư mục gốc, không chặn Simulation/tools/.
 /Docs/
 /tools/
+# Bàn giao nội bộ: giữ trên máy, không đưa lên repo.
+/HANDOFF.md
 
 # OS generated files
 .DS_Store
