@@ -3,6 +3,8 @@
 Đồ án điều khiển xe hai bánh tự cân bằng: STM32 giữ thăng bằng và chạy quỹ đạo ở 200 Hz, ESP32-S3 làm
 gateway Wi-Fi có trang điều khiển và ghi log, Scilab mô phỏng lại đúng luật điều khiển đang nạp trên xe.
 
+> **Video demo:** [Mở thư mục Google Drive](https://drive.google.com/drive/folders/1U83DNQwt8JJ_P8PjkaoJon1wK_GJ4f_C?usp=sharing)
+
 ![Xe TWIP tại cuộc thi](Hardware/images/twip_car.jpg)
 
 ## Bản đang chạy
